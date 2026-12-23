@@ -4,7 +4,7 @@
     "sourceMap": true,
     "declaration": true,
     "module": "esnext",
-    "target": "esnext",
+    "target": "es2022",
     "allowImportingTsExtensions": true,
     "rewriteRelativeImportExtensions": true,
     "noImplicitAny": true,
