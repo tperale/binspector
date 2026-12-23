@@ -14,3 +14,17 @@ jobs:
         run: npm install
       - name: Run 'npm run build'
         run: npm run build
+      - name: Check the packed package can be imported
+        run: |
+          TARBALL="$PWD/$(npm pack --silent)"
+          mkdir -p "$RUNNER_TEMP/consumer" && cd "$RUNNER_TEMP/consumer"
+          npm init -y > /dev/null
+          npm install --silent "$TARBALL"
+          node --input-type=module -e "
+            import { binread, Uint8 } from 'binspector'
+            import { Count } from 'binspector/controller'
+            for (const fn of [binread, Uint8, Count]) {
+              if (typeof fn !== 'function') throw new Error('missing export')
+            }
+            console.log('binspector loads on Node', process.version)
+          "
