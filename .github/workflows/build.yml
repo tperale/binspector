@@ -28,3 +28,9 @@ jobs:
             }
             console.log('binspector loads on Node', process.version)
           "
+      - name: Upload the build
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-lib
+          path: dist/lib
+          if-no-files-found: error
