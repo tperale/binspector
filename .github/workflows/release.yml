@@ -4,7 +4,12 @@ on:
     branches:
       - main
 jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    permissions:
+      contents: read
   release:
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout current branch
@@ -15,8 +20,11 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
-      - name: Build package
-        run: npm run build
+      - name: Download the build
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-lib
+          path: dist/lib
       - name: Semantic Release
         run: npx semantic-release
         env:
