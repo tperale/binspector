@@ -3,9 +3,10 @@
   "description": "A _truly_ declarative library for binary file and protocol definition written in typescript. Read binary files based on class definition and decorators directly from your webapp.",
   "version": "2.0.0",
   "type": "module",
+  "types": "./dist/lib/index.d.ts",
   "exports": {
-    ".": "./dist/lib/index.js",
-    "./*": "./dist/lib/decorators/*.js"
+    ".": { "types": "./dist/lib/index.d.ts", "default": "./dist/lib/index.js" },
+    "./*": { "types": "./dist/lib/decorators/*.d.ts", "default": "./dist/lib/decorators/*.js" }
   },
   "files": [
     "/dist/lib",
