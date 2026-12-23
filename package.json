@@ -2,7 +2,7 @@
   "name": "binspector",
   "description": "A _truly_ declarative library for binary file and protocol definition written in typescript. Read binary files based on class definition and decorators directly from your webapp.",
   "version": "2.0.0",
-  "types": "module",
+  "type": "module",
   "exports": {
     ".": "./dist/lib/index.js",
     "./*": "./dist/lib/decorators/*.js"
