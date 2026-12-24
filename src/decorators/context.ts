@@ -274,7 +274,7 @@ export function useContextGet<This, Value> (metaCtx: Array<Ctx<This, Value>>, ta
     const accessors = key.split('.')
     const lastKey = accessors[accessors.length - 1]
     const ref = accessors.slice(0, -1).reduce((acc: any, key: string) => {
-      if (Object.prototype.hasOwnProperty.call(acc, key) === false) {
+      if (Object.hasOwn(acc, key) === false) {
         if (x.options.base_type == 'array') {
           Object.defineProperty(acc, key, {
             value: []
@@ -288,7 +288,7 @@ export function useContextGet<This, Value> (metaCtx: Array<Ctx<This, Value>>, ta
       return acc[key]
     }, ctx)
 
-    if (Object.prototype.hasOwnProperty.call(ref, lastKey)) {
+    if (Object.hasOwn(ref, lastKey)) {
       return ref[lastKey]
     } else if (x.default_value !== undefined) {
       return x.default_value
@@ -318,7 +318,7 @@ export function useContextSet<This, Value> (metaCtx: Array<Ctx<This, Value>>, pr
     const accessors = key.split('.')
     const lastKey = accessors[accessors.length - 1]
     const ref = accessors.slice(0, -1).reduce((acc: any, key: string) => {
-      if (Object.prototype.hasOwnProperty.call(acc, key) === false) {
+      if (Object.hasOwn(acc, key) === false) {
         Object.defineProperty(acc, key, {
           value: {}
         })
@@ -327,7 +327,7 @@ export function useContextSet<This, Value> (metaCtx: Array<Ctx<This, Value>>, pr
     }, ctx)
 
     if (x.options.base_type == 'array') {
-      if (Object.prototype.hasOwnProperty.call(ref, lastKey) === false) {
+      if (Object.hasOwn(ref, lastKey) === false) {
         Object.defineProperty(ref, lastKey, {
           value: []
         })

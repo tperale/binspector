@@ -32,7 +32,7 @@ export enum ExecutionScope {
  * @returns {x is PrimitiveSymbol}
  */
 export function isPrimitiveSymbol (x: any): x is PrimitiveSymbol {
-  return Object.prototype.hasOwnProperty.call(PrimitiveSymbol, x)
+  return Object.hasOwn(PrimitiveSymbol, x)
 }
 
 export type DecoratorMetadataObject = Record<PropertyKey, any>

@@ -305,7 +305,7 @@ export function Match<This, Value> (matchingValue: Value | Array<Value>, opt?: P
  */
 export function Enum<This, Value> (enumeration: Record<string, Value>, opt?: Partial<ValidatorOptions>): DecoratorType<This, Value | Array<Value>> {
   function enumerationValidator (value: Value, _: This): boolean {
-    return Object.prototype.hasOwnProperty.call(enumeration, value)
+    return Object.values(enumeration).includes(value)
   }
 
   return validatorDecoratorFactory('enum', enumerationValidator, { ...{ message: `The value did not belong to enum '${JSON.stringify(enumeration)}'` }, ...opt })

@@ -118,7 +118,7 @@ export function recursiveGet<T extends object, Args extends string> (obj: T, exp
   const _isOperation = (x: string): boolean => ['+', '-'].includes(x)
 
   const _get = (path: string): any => path.split('.').reduce((acc: any, key: string) => {
-    if (Object.prototype.hasOwnProperty.call(acc, key) === false) {
+    if (Object.hasOwn(acc, key) === false) {
       throw new ReferenceError(`In 'recursiveGet' function from the expression '${expr}', can't access the property '${key}' available property are [${Object.getOwnPropertyNames(acc).toString()}].`)
     }
     return acc[key]
