@@ -293,6 +293,11 @@ export function Match<This, Value> (matchingValue: Value | Array<Value>, opt?: P
  * }
  * ```
  *
+ * @remarks
+ *
+ * 64-bit primitives (`u64`, `i64`) are read as `bigint`. TypeScript enums
+ * don't support 'bigint' member value, so they can never match.
+ *
  * @typeParam This The type of the class the decorator is applied to.
  * @typeParam Value The type of the decorated property.
  *
