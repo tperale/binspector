@@ -12,7 +12,7 @@ export default [
   jseslint.configs.recommended,
   ...tseslint.configs.recommended,
   // code style rules
-  stylistic.configs['recommended-flat'],
+  stylistic.configs['recommended'],
   stylistic.configs.customize({
     indent: 2,
     braceStyle: '1tbs',
@@ -20,6 +20,15 @@ export default [
     semi: false,
     commaDangle: 'only-multiline',
   }),
+  {
+    rules: {
+      '@stylistic/list-style': 'off',
+      '@stylistic/array-bracket-spacing': ['error', 'never'],
+      '@stylistic/object-curly-spacing': ['error', 'always'],
+      '@stylistic/operator-linebreak': ['error', 'before', { overrides: { '=': 'ignore' } }],
+      '@stylistic/type-generic-spacing': 'off',
+    },
+  },
   {
     rules: {
       '@stylistic/space-before-function-paren': ['error', { anonymous: 'always', asyncArrow: 'always', named: 'always' }],

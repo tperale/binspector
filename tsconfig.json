@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "rootDir": "./src",
     "outDir": "./dist/lib/",
     "sourceMap": true,
     "declaration": true,
@@ -7,6 +8,7 @@
     "target": "es2022",
     "allowImportingTsExtensions": true,
     "rewriteRelativeImportExtensions": true,
+    "strict": false,
     "noImplicitAny": true,
     "strictNullChecks": true,
     "lib": ["esnext", "esnext.decorators", "dom"],
