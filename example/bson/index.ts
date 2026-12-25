@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { Bson } from './bson.ts'
-import BinDump, { type MetaBinReadClass } from '../../src/bindump.ts'
+import BinDump, { type BinspectorMetaClass } from '../../src/bindump.ts'
 
 const USAGE = `
 Usage: deno run index.ts [options] <file>.bson
@@ -51,7 +51,7 @@ if (process.argv[1] === import.meta.filename) {
     if (args.help) {
       console.log(USAGE)
     } else if (args.dump) {
-      console.log(BinDump.dump(data, meta as MetaBinReadClass, bson))
+      console.log(BinDump.dump(data, meta as BinspectorMetaClass, bson))
     } else {
       console.log(JSON.stringify(bson.toJson(), null, 2))
     }
