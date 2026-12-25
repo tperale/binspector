@@ -20,9 +20,9 @@
   ],
   "scripts": {
     "clean": "npx rimraf dist",
-    "build": "npm run clean && tsc",
+    "build": "npm run clean && tsc -p tsconfig.build.json",
     "test": "node --warnings --experimental-vm-modules node_modules/.bin/jest",
-    "typecheck": "tsc -p tsconfig.test.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint",
     "doc": "typedoc --options typedoc.json --mermaidVersion latest"
   },

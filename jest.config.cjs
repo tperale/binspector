@@ -15,7 +15,7 @@ module.exports = {
   extensionsToTreatAsEsm: ['.ts'],
   transform: {
     '^.+.tsx?$': ['ts-jest', {
-      tsconfig: "tsconfig.test.json",
+      tsconfig: "tsconfig.json",
       useESM: true,
       babelConfig: {
         plugins: [

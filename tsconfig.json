@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "rootDir": "./src",
+    "rootDir": ".",
     "outDir": "./dist/lib/",
     "sourceMap": true,
     "declaration": true,
@@ -12,12 +12,12 @@
     "noImplicitAny": true,
     "strictNullChecks": true,
     "lib": ["esnext", "esnext.decorators", "dom"],
-    "types": []
+    "types": ["node", "jest"]
   },
   "include": [
-    "src/**/*"
+    "src/**/*",
+    "jest.setup.ts",
+    "example/**/*"
   ],
-  "exclude": [
-    "src/**/*.test.ts"
-  ]
+  "exclude": []
 }
