@@ -5,8 +5,14 @@
   "type": "module",
   "types": "./dist/lib/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/lib/index.d.ts", "default": "./dist/lib/index.js" },
-    "./*": { "types": "./dist/lib/decorators/*.d.ts", "default": "./dist/lib/decorators/*.js" }
+    ".": {
+      "types": "./dist/lib/index.d.ts",
+      "default": "./dist/lib/index.js"
+    },
+    "./*": {
+      "types": "./dist/lib/decorators/*.d.ts",
+      "default": "./dist/lib/decorators/*.js"
+    }
   },
   "files": [
     "/dist/lib",
