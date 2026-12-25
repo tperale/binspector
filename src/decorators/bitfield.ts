@@ -53,7 +53,7 @@
  */
 import { type PropertyMetaDescriptor, createPropertyMetaDescriptor } from './common.ts'
 import { type Cursor, type BinaryWriter } from '../cursor.ts'
-import { WrongBitfieldClassImplementation } from '../error.ts'
+import { WrongBitfieldClassImplementation, BitfieldTooLargeError } from '../error.ts'
 import { type DecoratorType, PrimitiveSymbol, type Context } from '../types.ts'
 import Meta from '../metadatas.ts'
 
@@ -149,10 +149,16 @@ export function bitFieldDecoratorFactory<This, Value> (name: string, len: number
  * @remarks
  *
  * The sum of the bit-length declared by the properties decorated with a
- * `@Bitfield` would result in a 8, 16 or 32bits integer being read. Right now
- * 24 bits bitfields or longer than 32bits are not supported.
+ * `@Bitfield` would result in a 8, 16, 24 or 32-bits unsigned integer being
+ * read.
+ *
+ * If the sum isn't a multiple of 8, the remaining least significan bits are
+ * ignored whn reading and set to 8 when writing.
+ *
+ * Bitfields longer than 32bits are not supported.
  *
  * @throws {WrongBitfieldClassImplementation} If a {@link Primitive} (`@Relation`) has already been defined inside the bitfield class
+ * @throws {BitfieldTooLargeError} When reading or writing a bitfield longer than 32 bits.
  *
  * @typeParam This The type of the bitfield.
  * @typeParam Value The type of the property decorated or the target type the bitfield resolve to.
@@ -167,6 +173,29 @@ export function Bitfield<This, Value> (len: number, opt?: Partial<BitFieldOption
 }
 
 /**
+ * Returns the primitive required to read/write a number based on the number
+ * of bits the bitfield cover.
+ *
+ * @throws {BitfieldTooLargeError} if `totalBits` is over 32.
+ */
+function getBitfieldPrimitive (totalBits: number): PrimitiveSymbol {
+  switch (Math.ceil(totalBits / 8)) {
+    case 1: return PrimitiveSymbol.u8
+    case 2: return PrimitiveSymbol.u16
+    case 3: return PrimitiveSymbol.u24
+    case 4: return PrimitiveSymbol.u32
+    default: throw new BitfieldTooLargeError(totalBits)
+  }
+}
+
+/**
+ * Create a bitmask number based on the number of bits needed to retrieve.
+ *
+ * Also compat with 32bits numbers.
+ */
+const mask = (len: number) => len >= 32 ? 0xFFFFFFFF : (1 << len) - 1
+
+/**
  * Read a bitfield definition from a {@link Cursor}. This function is used
  * in the context of the {@link binread} function.
  *
@@ -179,29 +208,14 @@ export function Bitfield<This, Value> (len: number, opt?: Partial<BitFieldOption
  * @category Advanced Use
  */
 export function useBitField<This> (bitfields: Array<BitField<This>>, targetInstance: This, cursor: Cursor): This {
-  const getPrimitive = (length: number): PrimitiveSymbol => {
-    const remainToAlign = (8 - (length % 8)) % 8
-    switch ((length + remainToAlign) / 8) {
-      case 1:
-        return PrimitiveSymbol.u8
-      case 2:
-        return PrimitiveSymbol.u16
-      // TODO Support u24
-      case 4:
-        return PrimitiveSymbol.u32
-      default:
-        // TODO Throw
-        return PrimitiveSymbol.u8
-    }
-  }
-
   const totalBitLength = bitfields.reduce((size, curr) => size + curr.bitlength, 0)
-  const value = cursor.read(getPrimitive(totalBitLength)) as number
+  const primitive = getBitfieldPrimitive(totalBitLength)
+  const value = cursor.read(primitive) as number
+
   bitfields.reduce((offset: number, bf: BitField<This>) => {
     const OFFSET = offset - bf.bitlength
-    const MASK = ((1 << bf.bitlength) - 1)
     // @ts-expect-error Mandatory to set number
-    targetInstance[bf.propertyName] = (value >> OFFSET) & MASK
+    targetInstance[bf.propertyName] = ((value >> OFFSET) & mask(bf.bitlength)) >>> 0
     return OFFSET
   }, (Math.ceil(totalBitLength / 8) * 8))
 
@@ -221,31 +235,15 @@ export function useBitField<This> (bitfields: Array<BitField<This>>, targetInsta
  * @category Advanced Use
  */
 export function writeBitField<This> (bitfields: Array<BitField<This>>, targetInstance: This, cursor: BinaryWriter): void {
-  const getPrimitive = (length: number): PrimitiveSymbol => {
-    const remainToAlign = (8 - (length % 8)) % 8
-    switch ((length + remainToAlign) / 8) {
-      case 1:
-        return PrimitiveSymbol.u8
-      case 2:
-        return PrimitiveSymbol.u16
-      // TODO Support u24
-      case 4:
-        return PrimitiveSymbol.u32
-      default:
-        // TODO Throw
-        return PrimitiveSymbol.u8
-    }
-  }
-
   const totalBitLength = bitfields.reduce((size, curr) => size + curr.bitlength, 0)
-  const primitive = getPrimitive(totalBitLength)
-  let result = 0 // (1 << totalBitLength) - 1
+  const primitive = getBitfieldPrimitive(totalBitLength)
+
+  let result = 0
   bitfields.reduce((offset: number, bf: BitField<This>) => {
     const OFFSET = offset - bf.bitlength
-    const MASK = ((1 << bf.bitlength) - 1)
     const value = Number(targetInstance[bf.propertyName])
 
-    result |= ((MASK & value) << OFFSET)
+    result = (result | ((value & mask(bf.bitlength)) << OFFSET)) >>> 0
     return OFFSET
   }, (Math.ceil(totalBitLength / 8) * 8))
 

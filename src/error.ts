@@ -59,6 +59,12 @@ export class WrongBitfieldClassImplementation extends Error {
   }
 }
 
+export class BitfieldTooLargeError extends Error {
+  constructor (total: number) {
+    super(`BitfieldTooLargeError: The sum of the '@Bitfield()' properties for this class: '${total}', is bigger than 32 bits and not supported.`)
+  }
+}
+
 /**
  * Error is thrown when an error is catched during the reading process.
  *

@@ -1,6 +1,6 @@
 import { useBitField, Bitfield } from '../bitfield.ts'
 import { BinaryReader } from '../../cursor.ts'
-import { WrongBitfieldClassImplementation } from '../../error.ts'
+import { WrongBitfieldClassImplementation, BitfieldTooLargeError } from '../../error.ts'
 import Meta from '../../metadatas.ts'
 import { Relation } from '../primitive.ts'
 
@@ -76,5 +76,47 @@ describe('@Bitfield: errors', () => {
         field1: number = 1
       }
     }).toThrow(WrongBitfieldClassImplementation)
+  })
+  it('@Bitfield: bitfield longer than 32-bits are not supported', () => {
+    class TestBitField {
+      @Bitfield(33)
+      field1: number = 1
+    }
+
+    expect(() => testBitfield(TestBitField, [1, 2, 3, 4, 5], {})).toThrow(BitfieldTooLargeError)
+  })
+})
+
+describe('@Bitfield: E2E', () => {
+  it('handles a 16-bit group', () => {
+    class TestBitField {
+      @Bitfield(8)
+      a: number
+
+      @Bitfield(8)
+      b: number
+    }
+
+    expect(new Uint8Array([0xAB, 0xCD])).binReadWriteEquality(TestBitField)
+  })
+
+  it('handles a 24-bit group', () => {
+    class TestBitField {
+      @Bitfield(12)
+      a: number
+
+      @Bitfield(12)
+      b: number
+    }
+
+    expect(new Uint8Array([0xAB, 0xCD, 0xEF])).binReadWriteEquality(TestBitField)
+  })
+  it('handles a 32-bit field', () => {
+    class TestBitField {
+      @Bitfield(32)
+      a: number
+    }
+
+    expect(new Uint8Array([0x92, 0x34, 0x56, 0x78])).binReadWriteEquality(TestBitField)
   })
 })
