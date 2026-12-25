@@ -1,4 +1,5 @@
 import { CtxSet, CtxGet, useContextGet, useContextSet, CtxAppend } from '../context.ts'
+import { binread, Uint8 } from '../../index'
 import Meta from '../../metadatas.ts'
 
 function testContextGet (TargetClass: new () => any, field: string, ctx: object, expected: any) {
@@ -93,5 +94,23 @@ describe('@Ctx: functions', () => {
     const VALUE = 1
     const ctx = { test: VALUE }
     expect(() => testContextGet(TestClass, 'data', ctx, VALUE)).toThrow()
+  })
+})
+
+describe('@Ctx: with binread', () => {
+  it('should not share ctx between calls', () => {
+    class A {
+      @CtxSet('leak')
+      @Uint8
+      x: number
+    }
+
+    class B {
+      @CtxGet('leak')
+      y: number
+    }
+
+    binread(new Uint8Array([7]), A)
+    expect(() => binread(new Uint8Array([]), B)).toThrow(ReferenceError)
   })
 })

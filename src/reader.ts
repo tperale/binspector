@@ -29,11 +29,6 @@ interface BinreadOptions {
   meta: Partial<BinspectorMetaClass>
 }
 
-const defaultBinreadOptions = {
-  ctx: {},
-  meta: {},
-}
-
 function _binread<Target extends object> (content: BinaryReader, instance: Target, opt: BinreadOptions): Target {
   const ObjectDefinitionName = instance.constructor.name
   function getBinReader (field: PropertyType<Target>, instance: Target): (meta?: Partial<BinspectorMetaPropertiesComponent>, arg?: any) => any {
@@ -180,8 +175,11 @@ function _binread<Target extends object> (content: BinaryReader, instance: Targe
  * Throws a "ValidationTestFailed" error when a property doesn't match the
  * validator.
  */
-export function binread<Target extends object> (content: BinaryReader | ArrayBufferLike | ArrayBufferView, target: InstantiableObject<Target> | Target, opt: Partial<BinreadOptions> = defaultBinreadOptions): Target {
-  const finalOpt = { ...defaultBinreadOptions, ...opt }
+export function binread<Target extends object> (content: BinaryReader | ArrayBufferLike | ArrayBufferView, target: InstantiableObject<Target> | Target, opt: Partial<BinreadOptions> = {}): Target {
+  const finalOpt = {
+    ctx: opt.ctx ?? {},
+    meta: opt.meta ?? {},
+  }
 
   const binreader = content instanceof BinaryReader
     ? content
