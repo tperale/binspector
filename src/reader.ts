@@ -78,7 +78,7 @@ function _binread<Target extends object> (content: BinaryReader, instance: Targe
 
     const contexts = Meta.getContext(ObjectMetadata, field.propertyName)
 
-    const ctxGetter = contexts.filter(x => x.func_type === CtxType.CtxGetter)
+    const ctxGetter = contexts.filter(x => x.funcType === CtxType.CtxGetter)
     if (ctxGetter.length) {
       instance[field.propertyName] = useContextGet(contexts, instance, opt.ctx)
       return

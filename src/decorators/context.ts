@@ -32,14 +32,14 @@ export interface CtxOptions {
   /**
    * Ensures that a relation exists before defining the Transformer decorator.
    */
-  base_type: 'array' | undefined
+  baseType: 'array' | undefined
 }
 
 /**
  * @category Options
  */
 export const CtxOptionsDefault = {
-  base_type: undefined,
+  baseType: undefined,
 }
 
 /**
@@ -56,14 +56,14 @@ export interface Ctx<This, Value> extends PropertyMetaDescriptor<This> {
   /**
    * Context type: retrieve a value or set a value
    */
-  func_type: CtxType
+  funcType: CtxType
   /**
    * Context
    */
-  default_value: Value | undefined
+  defaultValue: Value | undefined
 }
 
-function ctxPropertyFunctionDecoratorFactory<This extends object, Value> (name: string, func_type: CtxType, keyGetter: string | CtxKeyFunction<This>, defaultValue: Value | undefined, opt: Partial<CtxOptions> = CtxOptionsDefault): DecoratorType<This, Value> {
+function ctxPropertyFunctionDecoratorFactory<This extends object, Value> (name: string, funcType: CtxType, keyGetter: string | CtxKeyFunction<This>, defaultValue: Value | undefined, opt: Partial<CtxOptions> = CtxOptionsDefault): DecoratorType<This, Value> {
   const options = { ...CtxOptionsDefault, ...opt }
 
   return function (_: any, context: Context<This, Value>) {
@@ -74,10 +74,10 @@ function ctxPropertyFunctionDecoratorFactory<This extends object, Value> (name: 
     }
     const ctx: Ctx<This, Value> = {
       ...createPropertyMetaDescriptor(CtxSymbol, name, context.metadata, propertyKey),
-      func_type,
+      funcType,
       options,
       keyGetter: typeof keyGetter === 'string' ? () => keyGetter : keyGetter,
-      default_value: defaultValue,
+      defaultValue: defaultValue,
     }
 
     Meta.setContext(context.metadata, propertyKey, ctx)
@@ -251,7 +251,7 @@ export function CtxSet<This extends object, Value> (keyGetter: CtxKeyFunction<Th
 export function CtxAppend<This extends object, Value> (keyGetter: CtxKeyFunction<This> | string, opt?: Partial<CtxOptions>): DecoratorType<This, Value> {
   return ctxPropertyFunctionDecoratorFactory<This, Value> ('ctx-set', CtxType.CtxSetter, keyGetter, undefined, {
     ...opt,
-    base_type: 'array',
+    baseType: 'array',
   })
 }
 
@@ -268,14 +268,14 @@ export function CtxAppend<This extends object, Value> (keyGetter: CtxKeyFunction
  * @category Advanced Use
  */
 export function useContextGet<This, Value> (metaCtx: Array<Ctx<This, Value>>, targetInstance: This, ctx: GlobalCtx): any {
-  const values = metaCtx.filter(x => x.func_type === CtxType.CtxGetter).map((x) => {
+  const values = metaCtx.filter(x => x.funcType === CtxType.CtxGetter).map((x) => {
     const key = x.keyGetter(targetInstance)
 
     const accessors = key.split('.')
     const lastKey = accessors[accessors.length - 1]
     const ref = accessors.slice(0, -1).reduce((acc: any, key: string) => {
       if (Object.hasOwn(acc, key) === false) {
-        if (x.options.base_type == 'array') {
+        if (x.options.baseType == 'array') {
           Object.defineProperty(acc, key, {
             value: []
           })
@@ -290,8 +290,8 @@ export function useContextGet<This, Value> (metaCtx: Array<Ctx<This, Value>>, ta
 
     if (Object.hasOwn(ref, lastKey)) {
       return ref[lastKey]
-    } else if (x.default_value !== undefined) {
-      return x.default_value
+    } else if (x.defaultValue !== undefined) {
+      return x.defaultValue
     } else {
       throw new ReferenceError(`Can't retrieve key: '${key}' from ctx: ${JSON.stringify(ctx)}.`)
     }
@@ -313,7 +313,7 @@ export function useContextGet<This, Value> (metaCtx: Array<Ctx<This, Value>>, ta
  * @category Advanced Use
  */
 export function useContextSet<This, Value> (metaCtx: Array<Ctx<This, Value>>, propertyValue: any, targetInstance: This, ctx: GlobalCtx): void {
-  metaCtx.filter(x => x.func_type === CtxType.CtxSetter).forEach((x) => {
+  metaCtx.filter(x => x.funcType === CtxType.CtxSetter).forEach((x) => {
     const key = x.keyGetter(targetInstance)
     const accessors = key.split('.')
     const lastKey = accessors[accessors.length - 1]
@@ -326,7 +326,7 @@ export function useContextSet<This, Value> (metaCtx: Array<Ctx<This, Value>>, pr
       return acc[key]
     }, ctx)
 
-    if (x.options.base_type == 'array') {
+    if (x.options.baseType == 'array') {
       if (Object.hasOwn(ref, lastKey) === false) {
         Object.defineProperty(ref, lastKey, {
           value: []
