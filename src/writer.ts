@@ -60,10 +60,10 @@ function _binwrite<Target> (cursor: BinaryWriter, ObjectDefinition: Instantiable
       const value = useTransformer(transformers, instance[field.propertyName], instance, ExecutionScope.OnWrite)
       if (Array.isArray(value)) {
         value.flat(Infinity).forEach((x) => {
-          write(finalRelationField, useTransformer(transformers, x, instance, ExecutionScope.OnWrite, TransformerExecLevel.PrimitiveTranformer))
+          write(finalRelationField, useTransformer(transformers, x, instance, ExecutionScope.OnWrite, TransformerExecLevel.PrimitiveTransformer))
         })
       } else {
-        write(finalRelationField, useTransformer(transformers, value, instance, ExecutionScope.OnWrite, TransformerExecLevel.PrimitiveTranformer))
+        write(finalRelationField, useTransformer(transformers, value, instance, ExecutionScope.OnWrite, TransformerExecLevel.PrimitiveTransformer))
       }
     }
     usePrePost(Meta.getPost(ObjectMetadata, field.propertyName), instance, cursor, ExecutionScope.OnWrite)

@@ -24,8 +24,8 @@ import Meta from '../metadatas.ts'
 export function Char<This extends object, Value> (_: undefined, context: Context<This, Value>): void {
   Uint8(_, context)
 
-  transformerDecoratorFactory('transform-char-inner-read', x => typeof x === 'number' ? String.fromCharCode(x) : x, { level: TransformerExecLevel.PrimitiveTranformer })(_, context)
-  transformerDecoratorFactory('transform-char-inner-write', x => String(x).charCodeAt(0), { level: TransformerExecLevel.PrimitiveTranformer, scope: ExecutionScope.OnWrite })(_, context)
+  transformerDecoratorFactory('transform-char-inner-read', x => typeof x === 'number' ? String.fromCharCode(x) : x, { level: TransformerExecLevel.PrimitiveTransformer })(_, context)
+  transformerDecoratorFactory('transform-char-inner-write', x => String(x).charCodeAt(0), { level: TransformerExecLevel.PrimitiveTransformer, scope: ExecutionScope.OnWrite })(_, context)
 }
 
 /**

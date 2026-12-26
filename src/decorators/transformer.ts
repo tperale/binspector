@@ -65,7 +65,7 @@ export enum TransformerExecLevel {
    * Executes the transformer after reading a primitive property, before any
    * controller is executed.
    */
-  PrimitiveTranformer,
+  PrimitiveTransformer,
   /**
    * Executes the transformer after the controller has been fully executed
    * (default behaviour).
@@ -117,14 +117,14 @@ export interface TransformerOptions {
    *
    * The option can either be:
    *
-   *   - `TransformerExecLevel.PrimitiveTranformer`
+   *   - `TransformerExecLevel.PrimitiveTransformer`
    *   - `TransformerExecLevel.PostControllerTransformer`
    *
    * Example of usage
    *
    * ```typescript
    * class Protocol {
-   *   @Transform(String.fromCharCode, { level: TransformerExecLevel.PrimitiveTranformer })
+   *   @Transform(String.fromCharCode, { level: TransformerExecLevel.PrimitiveTransformer })
    *   field: string
    * }
    * ```

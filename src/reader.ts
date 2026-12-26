@@ -102,7 +102,7 @@ function _binread<Target extends object> (content: BinaryReader, instance: Targe
         }
 
         metaComponent.startOffset = content.offset()
-        const result = useTransformer(transformers, getBinReader(finalRelationField, instance)(metaComponent, args), instance, ExecutionScope.OnRead, TransformerExecLevel.PrimitiveTranformer)
+        const result = useTransformer(transformers, getBinReader(finalRelationField, instance)(metaComponent, args), instance, ExecutionScope.OnRead, TransformerExecLevel.PrimitiveTransformer)
         metaComponent.endOffset = content.offset()
 
         return result
