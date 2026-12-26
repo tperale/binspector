@@ -33,7 +33,7 @@
  *
  * @module Primitive
  */
-import { type PropertyMetaDescriptor, createPropertyMetaDescriptor, commaSeparetedRecursiveGet, StringFormattedCommaSepRecursiveKeyOf } from './common.ts'
+import { type PropertyMetaDescriptor, createPropertyMetaDescriptor, commaSeparatedRecursiveGet, StringFormattedCommaSepRecursiveKeyOf } from './common.ts'
 import { RelationAlreadyDefinedError, WrongBitfieldClassImplementation } from '../error.ts'
 import Meta from '../metadatas.ts'
 import { PrimitiveSymbol, isPrimitiveSymbol, type InstantiableObject, type DecoratorType, type Context, type DecoratorMetadataObject } from '../types.ts'
@@ -226,7 +226,7 @@ export function createPrimitiveTypeProperty<This> (metadata: DecoratorMetadataOb
  */
 export function createRelationTypeProperty<This extends object, Target, Args extends string> (metadata: DecoratorMetadataObject, propertyKey: keyof This, relation: InstantiableObject<Target>, args?: RelationParameters<This, Args>): RelationTypeProperty<This, Target> {
   const argsFunc = typeof args === 'string'
-    ? (targetInstance: This) => commaSeparetedRecursiveGet(targetInstance, args)
+    ? (targetInstance: This) => commaSeparatedRecursiveGet(targetInstance, args)
     : args as ((targetInstance: This) => any[]) | undefined
 
   return {

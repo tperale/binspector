@@ -91,17 +91,17 @@ type RecursiveKeyWithOperations<TObj extends object, T extends string, U extends
           : never
         : U
 
-type CommaSeparetedRecursiveKey<TObj extends object, T extends string, U extends string = RecursiveKeyOf<TObj>> =
+type CommaSeparatedRecursiveKey<TObj extends object, T extends string, U extends string = RecursiveKeyOf<TObj>> =
   T extends U
     ? T
     : T extends `${U},${infer R}`
       ? T extends `${infer F},${R}`
-        ? `${F},${CommaSeparetedRecursiveKey<TObj, R, Exclude<U, F>>}`
+        ? `${F},${CommaSeparatedRecursiveKey<TObj, R, Exclude<U, F>>}`
         : never
       : U
 
 export type StringFormattedRecursiveKeyOf<T extends object, Args extends string> = Args extends RecursiveKeyWithOperations<T, Args> ? Args : RecursiveKeyWithOperations<T, Args>
-export type StringFormattedCommaSepRecursiveKeyOf<T extends object, Args extends string> = Args extends CommaSeparetedRecursiveKey<T, Args> ? Args : CommaSeparetedRecursiveKey<T, Args>
+export type StringFormattedCommaSepRecursiveKeyOf<T extends object, Args extends string> = Args extends CommaSeparatedRecursiveKey<T, Args> ? Args : CommaSeparatedRecursiveKey<T, Args>
 export type NumberOrRecursiveKey<This extends object, Args extends string> = number | StringFormattedRecursiveKeyOf<This, Args>
 
 /**
@@ -146,7 +146,7 @@ export function recursiveGet<T extends object, Args extends string> (obj: T, exp
   }
 }
 
-export function commaSeparetedRecursiveGet<T extends object, Args extends string> (obj: T, args: CommaSeparetedRecursiveKey<T, Args>): any[] {
+export function commaSeparatedRecursiveGet<T extends object, Args extends string> (obj: T, args: CommaSeparatedRecursiveKey<T, Args>): any[] {
   const keys = args.split(',')
   return keys.map(key => recursiveGet(obj, key.trim() as RecursiveKeyWithOperations<T, typeof key>))
 }
