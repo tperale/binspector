@@ -4,12 +4,12 @@ import { Bson } from './bson.ts'
 
 test('Testing BSON "helloworld.bson" read/write equality', () => {
   const filename = path.join(path.dirname(fileURLToPath(import.meta.url)), 'helloworld.bson')
-  expect(filename).fileReadWriteEquality(Bson)
+  expect(filename).binReadWriteEquality(Bson)
 })
 
 test('Testing BSON "nested.bson" read/write equality', () => {
   const filename = path.join(path.dirname(fileURLToPath(import.meta.url)), 'nested.bson')
-  expect(filename).fileReadWriteEquality(Bson)
+  expect(filename).binReadWriteEquality(Bson)
 })
 
 test('Testing Object Serialization', () => {

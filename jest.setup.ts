@@ -7,7 +7,6 @@ declare global {
     interface Matchers<R> {
       toBeEqualArrayBuffer (expected: ArrayBufferLike | ArrayBufferView): R
       binReadWriteEquality (ObjectDefinition: any): R
-      fileReadWriteEquality (ObjectDefinition: any): R
     }
   }
 }
@@ -40,25 +39,29 @@ function equalArrayBuffer (buf1: ArrayBufferLike | ArrayBufferView, buf2: ArrayB
   }
 }
 
+type TestInput = number[] | ArrayBufferLike | ArrayBufferView | string
+
+function toBytes (input: TestInput): Uint8Array {
+  if (typeof input === 'string') {
+    return fs.readFileSync(input)
+  } else if (ArrayBuffer.isView(input)) {
+    return new Uint8Array(input.buffer, input.byteOffset, input.byteLength)
+  } else if (Array.isArray(input)) {
+    return new Uint8Array(input)
+  } else {
+    return new Uint8Array(input)
+  }
+}
+
 expect.extend({
   toBeEqualArrayBuffer (arr1: ArrayBufferLike | ArrayBufferView, arr2: ArrayBufferLike | ArrayBufferView) {
     return equalArrayBuffer(arr1, arr2)
   },
-  binReadWriteEquality (arr: ArrayBufferLike | ArrayBufferView, ObjectDefinition: any) {
-    const decoded = binread(new BinaryReader(arr), ObjectDefinition)
-
-    const writtenBuf = binwrite(decoded)
-
-    return equalArrayBuffer(arr, writtenBuf)
-  },
-  fileReadWriteEquality (filename: string, ObjectDefinition: any) {
-    const data = fs.readFileSync(filename)
-
+  binReadWriteEquality (input: TestInput, ObjectDefinition: any) {
+    const data = toBytes(input)
     const decoded = binread(new BinaryReader(data), ObjectDefinition)
 
-    const writtenBuf = binwrite(decoded)
-
-    return equalArrayBuffer(data, writtenBuf)
+    return equalArrayBuffer(data, binwrite(decoded))
   },
 })
 
