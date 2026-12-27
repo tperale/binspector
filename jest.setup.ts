@@ -6,6 +6,7 @@ declare global {
   namespace jest {
     interface Matchers<R> {
       toBeEqualArrayBuffer (expected: ArrayBufferLike | ArrayBufferView): R
+      toBinReadAs (ObjectDefinition: any, expected: object, opts?: BinaryTestOptions): R
       toBinReadWriteAs (ObjectDefinition: any, opts?: BinaryTestOptions): R
     }
   }
@@ -62,6 +63,16 @@ function toBytes (input: TestInput): Uint8Array {
 expect.extend({
   toBeEqualArrayBuffer (arr1: ArrayBufferLike | ArrayBufferView, arr2: ArrayBufferLike | ArrayBufferView) {
     return equalArrayBuffer(arr1, arr2)
+  },
+  toBinReadAs (input: TestInput, ObjectDefinition: any, expected: object, opts: BinaryTestOptions = {}) {
+    const data = toBytes(input)
+    const { endian = BinaryCursorEndianness.BigEndian, ctx = {}, args = [] } = opts
+    const decoded = binread(new BinaryReader(data, endian), new ObjectDefinition(...args), { ctx })
+
+    return {
+      pass: this.equals(decoded, expected, [this.utils.iterableEquality, this.utils.subsetEquality]),
+      message: () => this.utils.printDiffOrStringify(expected, decoded, 'Expected', 'Received', this.expand ?? false),
+    }
   },
   toBinReadWriteAs (input: TestInput, ObjectDefinition: any, opts: BinaryTestOptions = {}) {
     const data = toBytes(input)
