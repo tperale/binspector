@@ -97,7 +97,7 @@ describe('@Bitfield: E2E', () => {
       b: number
     }
 
-    expect(new Uint8Array([0xAB, 0xCD])).toBinReadWriteAs(TestBitField)
+    expect([0xAB, 0xCD]).toBinReadWriteAs(TestBitField)
   })
 
   it('handles a 24-bit group', () => {
@@ -109,7 +109,7 @@ describe('@Bitfield: E2E', () => {
       b: number
     }
 
-    expect(new Uint8Array([0xAB, 0xCD, 0xEF])).toBinReadWriteAs(TestBitField)
+    expect([0xAB, 0xCD, 0xEF]).toBinReadWriteAs(TestBitField)
   })
   it('handles a 32-bit field', () => {
     class TestBitField {
@@ -117,6 +117,6 @@ describe('@Bitfield: E2E', () => {
       a: number
     }
 
-    expect(new Uint8Array([0x92, 0x34, 0x56, 0x78])).toBinReadWriteAs(TestBitField)
+    expect([0x92, 0x34, 0x56, 0x78]).toBinReadWriteAs(TestBitField)
   })
 })
