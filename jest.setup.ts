@@ -6,7 +6,7 @@ declare global {
   namespace jest {
     interface Matchers<R> {
       toBeEqualArrayBuffer (expected: ArrayBufferLike | ArrayBufferView): R
-      binReadWriteEquality (ObjectDefinition: any): R
+      toBinReadWriteAs (ObjectDefinition: any): R
     }
   }
 }
@@ -57,7 +57,7 @@ expect.extend({
   toBeEqualArrayBuffer (arr1: ArrayBufferLike | ArrayBufferView, arr2: ArrayBufferLike | ArrayBufferView) {
     return equalArrayBuffer(arr1, arr2)
   },
-  binReadWriteEquality (input: TestInput, ObjectDefinition: any) {
+  toBinReadWriteAs (input: TestInput, ObjectDefinition: any) {
     const data = toBytes(input)
     const decoded = binread(new BinaryReader(data), ObjectDefinition)
 
