@@ -1,12 +1,12 @@
 import * as fs from 'node:fs'
-import { binread, binwrite, BinaryReader } from './src/index'
+import { binread, binwrite, BinaryReader, BinaryCursorEndianness } from './src/index'
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace jest {
     interface Matchers<R> {
       toBeEqualArrayBuffer (expected: ArrayBufferLike | ArrayBufferView): R
-      toBinReadWriteAs (ObjectDefinition: any): R
+      toBinReadWriteAs (ObjectDefinition: any, opts?: BinaryTestOptions): R
     }
   }
 }
@@ -39,6 +39,12 @@ function equalArrayBuffer (buf1: ArrayBufferLike | ArrayBufferView, buf2: ArrayB
   }
 }
 
+interface BinaryTestOptions {
+  endian?: BinaryCursorEndianness
+  ctx?: object
+  args?: any[]
+}
+
 type TestInput = number[] | ArrayBufferLike | ArrayBufferView | string
 
 function toBytes (input: TestInput): Uint8Array {
@@ -57,11 +63,11 @@ expect.extend({
   toBeEqualArrayBuffer (arr1: ArrayBufferLike | ArrayBufferView, arr2: ArrayBufferLike | ArrayBufferView) {
     return equalArrayBuffer(arr1, arr2)
   },
-  toBinReadWriteAs (input: TestInput, ObjectDefinition: any) {
+  toBinReadWriteAs (input: TestInput, ObjectDefinition: any, opts: BinaryTestOptions = {}) {
     const data = toBytes(input)
-    const decoded = binread(new BinaryReader(data), ObjectDefinition)
+    const decoded = binread(new BinaryReader(data, opts.endian), ObjectDefinition)
 
-    return equalArrayBuffer(data, binwrite(decoded))
+    return equalArrayBuffer(data, binwrite(decoded, { endian: opts.endian }))
   },
 })
 
