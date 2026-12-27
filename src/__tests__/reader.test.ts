@@ -4,11 +4,6 @@ import { binread } from '../reader.ts'
 import { BinaryReader, BinaryCursorEndianness } from '../cursor.ts'
 import { CtxGet, CtxSet } from '../decorators/context.ts'
 
-function expectReadTest<Target extends object> (buffer: Array<number>, ObjectDefinition: InstantiableObject<Target>, endian: BinaryCursorEndianness = BinaryCursorEndianness.BigEndian, ctx = {}, ...args: any[]) {
-  const obj = new ObjectDefinition(...args)
-  return expect(binread(new BinaryReader(new Uint8Array(buffer), endian), obj, { ctx }))
-}
-
 function expectReadTestToThrow<Target extends object> (buffer: Array<number>, ObjectDefinition: InstantiableObject<Target>) {
   return expect(() => binread(new BinaryReader(new Uint8Array(buffer)), ObjectDefinition)).toThrow()
 }
@@ -23,7 +18,7 @@ describe('Reading binary content into js object', () => {
       y: number
     }
 
-    expectReadTest([0x09, 0x20], Coord).toMatchObject({ x: 9, y: 32 })
+    expect([0x09, 0x20]).toBinReadAs(Coord, { x: 9, y: 32 })
   })
   it('should create a new nested js object', () => {
     class Coord {
@@ -42,7 +37,7 @@ describe('Reading binary content into js object', () => {
       sndCoord: Coord
     }
 
-    expectReadTest([0x09, 0x20, 0x10, 0x21], Protocol).toMatchObject({
+    expect([0x09, 0x20, 0x10, 0x21]).toBinReadAs(Protocol, {
       fstCoord: { x: 9, y: 32 },
       sndCoord: { x: 16, y: 33 },
     })
@@ -53,7 +48,7 @@ describe('Reading binary content into js object', () => {
       character: string
     }
 
-    expectReadTest([0x41], Protocol).toMatchObject({
+    expect([0x41]).toBinReadAs(Protocol, {
       character: 'A',
     })
   })
@@ -78,7 +73,7 @@ describe('Reading binary content into js object', () => {
       relation: Header
     }
 
-    expectReadTest([0x02, 0x01, 0x02], Protocol).toMatchObject({
+    expect([0x02, 0x01, 0x02]).toBinReadAs(Protocol, {
       size: 0x02,
       relation: { buf: [0x01, 0x02] },
     })
@@ -93,7 +88,7 @@ describe('Reading binary with validator', () => {
       field: number
     }
 
-    expectReadTest([0x01], Protocol).toMatchObject({
+    expect([0x01]).toBinReadAs(Protocol, {
       field: 0x01,
     })
   })
@@ -105,7 +100,7 @@ describe('Reading binary with validator', () => {
       field: number[]
     }
 
-    expectReadTest([0x01, 0x02], Protocol).toMatchObject({
+    expect([0x01, 0x02]).toBinReadAs(Protocol, {
       field: [0x01, 0x02],
     })
   })
@@ -119,7 +114,7 @@ describe('Reading binary with controller', () => {
       array: number[]
     }
 
-    expectReadTest([0x01, 0x02], Protocol).toMatchObject({
+    expect([0x01, 0x02]).toBinReadAs(Protocol, {
       array: [0x01, 0x02],
     })
   })
@@ -133,7 +128,7 @@ describe('Reading binary with controller', () => {
       field: number
     }
 
-    expectReadTest([0x03, 0x02, 0x03, 0x04], Protocol).toMatchObject({
+    expect([0x03, 0x02, 0x03, 0x04]).toBinReadAs(Protocol, {
       len: 0x03,
       field: [0x02, 0x03, 0x04],
     })
@@ -152,7 +147,7 @@ describe('Reading binary with controller', () => {
       array: string[]
     }
 
-    expectReadTest([0x03, 0x41, 0x42, 0x43, 0x41, 0x42, 0x43], Protocol).toMatchObject({
+    expect([0x03, 0x41, 0x42, 0x43, 0x41, 0x42, 0x43]).toBinReadAs(Protocol, {
       len: 0x03,
       field: 'ABC',
       array: ['A', 'B', 'C'],
@@ -165,9 +160,9 @@ describe('Reading binary with controller', () => {
       field: string
     }
 
-    expectReadTest([
+    expect([
       0x48, 0x65, 0x6c, 0x6c, 0x6f, 0x20, 0xf0, 0x9f, 0x98, 0x8a
-    ], Protocol).toMatchObject({
+    ]).toBinReadAs(Protocol, {
       field: 'Hello 😊'
     })
   })
@@ -179,9 +174,9 @@ describe('Reading binary with controller', () => {
       field: string
     }
 
-    expectReadTest([
+    expect([
       0x00, 0x48, 0x00, 0x65, 0x00, 0x6c, 0x00, 0x6c, 0x00, 0x6f, 0x00, 0x20, 0xd8, 0x3d, 0xde, 0x0a
-    ], Protocol).toMatchObject({
+    ]).toBinReadAs(Protocol, {
       field: 'Hello 😊'
     })
   })
@@ -195,9 +190,9 @@ describe('Reading binary with controller', () => {
       field: string
     }
 
-    expectReadTest([
+    expect([
       0x00, 0x48, 0x00, 0x65, 0x00, 0x6c, 0x00, 0x6c, 0x00, 0x6f, 0x00, 0x20, 0xd8, 0x3d, 0xde, 0x0a, 0x00, 0x00, 0x00, 0x00
-    ], Protocol).toMatchObject({
+    ]).toBinReadAs(Protocol, {
       field: 'Hello 😊'
     })
   })
@@ -210,9 +205,9 @@ describe('Reading binary with controller', () => {
       field: string
     }
 
-    expectReadTest([
+    expect([
       0x48, 0x00, 0x65, 0x00, 0x6c, 0x00, 0x6c, 0x00, 0x6f, 0x00, 0x20, 0x00, 0x3d, 0xd8, 0x0a, 0xde
-    ], Protocol).toMatchObject({
+    ]).toBinReadAs(Protocol, {
       field: 'Hello 😊'
     })
   })
@@ -224,9 +219,9 @@ describe('Reading binary with controller', () => {
       field: string
     }
 
-    expectReadTest([
+    expect([
       0x00, 0x00, 0x00, 0x48, 0x00, 0x00, 0x00, 0x65, 0x00, 0x00, 0x00, 0x6c, 0x00, 0x00, 0x00, 0x6c, 0x00, 0x00, 0x00, 0x6f, 0x00, 0x00, 0x00, 0x20, 0x00, 0x01, 0xf6, 0x0a
-    ], Protocol).toMatchObject({
+    ]).toBinReadAs(Protocol, {
       field: 'Hello 😊'
     })
   })
@@ -236,11 +231,11 @@ describe('Reading binary with controller', () => {
       field: string
     }
 
-    expectReadTest([
+    expect([
       0x68, 0x65, 0x6C, 0x6C,
       0x6F, 0x00, 0x77, 0x6F,
       0x72, 0x6C, 0x64, 0x00,
-    ], Protocol).toMatchObject({
+    ]).toBinReadAs(Protocol, {
       field: 'hello'
     })
   })
@@ -251,11 +246,11 @@ describe('Reading binary with controller', () => {
       field: string[]
     }
 
-    expectReadTest([
+    expect([
       0x68, 0x65, 0x6C, 0x6C,
       0x6F, 0x00, 0x77, 0x6F,
       0x72, 0x6C, 0x64, 0x00,
-    ], Protocol).toMatchObject({
+    ]).toBinReadAs(Protocol, {
       field: ['hello', 'world']
     })
   })
@@ -272,12 +267,12 @@ describe('Reading binary with controller', () => {
       field: string[]
     }
 
-    expectReadTest([
+    expect([
       0x68, 0x65, 0x6C, 0x6C,
       0x6F, 0x00, 0x00, 0x00,
       0x77, 0x6F, 0x72, 0x6C,
       0x64, 0x00, 0x00, 0x00
-    ], Protocol).toMatchObject({
+    ]).toBinReadAs(Protocol, {
       field: ['hello', 'world']
     })
   })
@@ -291,7 +286,7 @@ describe('Reading binary with controller', () => {
       array: number[]
     }
 
-    expectReadTest([0x03, 0x01, 0x02, 0x03], Protocol).toMatchObject({
+    expect([0x03, 0x01, 0x02, 0x03]).toBinReadAs(Protocol, {
       something: 0x03,
       array: [0x01, 0x02, 0x03],
     })
@@ -315,7 +310,7 @@ describe('Reading binary with controller', () => {
       field: SubClass[]
     }
 
-    expectReadTest([0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7], TestClass).toMatchObject({
+    expect([0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7]).toBinReadAs(TestClass, {
       field: [{
         _size: 1,
         data: [1],
@@ -332,7 +327,7 @@ describe('Reading binary with controller', () => {
       field: number[][]
     }
 
-    expectReadTest([0x1, 0x2, 0x3, 0x0, 0x5, 0x6, 0x7, 0x0], TestClass).toMatchObject({
+    expect([0x1, 0x2, 0x3, 0x0, 0x5, 0x6, 0x7, 0x0]).toBinReadAs(TestClass, {
       field: [[0x1, 0x2, 0x3], [0x5, 0x6, 0x7]]
     })
   })
@@ -346,7 +341,7 @@ describe('Reading binary until EOF', () => {
       coords: number[]
     }
 
-    expectReadTest([0x03, 0x02, 0x03, 0x04], Header).toMatchObject({
+    expect([0x03, 0x02, 0x03, 0x04]).toBinReadAs(Header, {
       coords: [0x03, 0x02, 0x03, 0x04],
     })
   })
@@ -365,7 +360,7 @@ describe('Reading binary until EOF', () => {
       coords: Coord
     }
 
-    expectReadTest([0x03, 0x02, 0x03, 0x04], Header).toMatchObject({
+    expect([0x03, 0x02, 0x03, 0x04]).toBinReadAs(Header, {
       coords: [{ x: 0x03, y: 0x02 }, { x: 0x03, y: 0x04 }],
     })
   })
@@ -409,7 +404,7 @@ describe('Reading binary with conditions', () => {
       coord: Coord
     }
 
-    expectReadTest([0x03, 0x02], Header).toMatchObject({
+    expect([0x03, 0x02]).toBinReadAs(Header, {
       coord: { x: 0x03, y: 0x02 },
     })
   })
@@ -428,7 +423,7 @@ describe('Reading binary with conditions', () => {
       coords: Coord[]
     }
 
-    expectReadTest([0x03, 0x02, 0x03, 0x02], Header).toMatchObject({
+    expect([0x03, 0x02, 0x03, 0x02]).toBinReadAs(Header, {
       coords: [{ x: 0x03, y: 0x02 }, { x: 0x03, y: 0x02 }],
     })
   })
@@ -461,7 +456,7 @@ describe('Reading binary with conditions', () => {
       coords: TwoDimension | ThreeDimension
     }
 
-    expectReadTest([0x02, 0x03, 0x02, 0x03], Header).toMatchObject({
+    expect([0x02, 0x03, 0x02, 0x03]).toBinReadAs(Header, {
       coords: { x: 0x03, y: 0x02, z: 0x03 },
     })
   })
@@ -481,7 +476,7 @@ describe('Reading binary with conditions', () => {
       data: Data[]
     }
 
-    expectReadTest([0x01, 0xFF, 0x02], Header).toMatchObject({
+    expect([0x01, 0xFF, 0x02]).toBinReadAs(Header, {
       data: [{
         type: 0x01,
         payload: 0xFF,
@@ -503,12 +498,12 @@ describe('Reading binary with conditions', () => {
       payload: number
     }
 
-    expectReadTest([0x02, 0x00, 0x01], Header).toMatchObject({
+    expect([0x02, 0x00, 0x01]).toBinReadAs(Header, {
       type: 0x02,
       payload: 0x0001,
     })
 
-    expectReadTest([0x03, 0x01, 0x01], Header).toMatchObject({
+    expect([0x03, 0x01, 0x01]).toBinReadAs(Header, {
       type: 0x03,
     })
   })
@@ -557,7 +552,7 @@ describe('Reading binary with bitfields', () => {
       bf: BitField
     }
 
-    expectReadTest([0x11], Header).toMatchObject({
+    expect([0x11]).toBinReadAs(Header, {
       bf: {
         field1: 0,
         field2: 1,
@@ -585,7 +580,7 @@ describe('Reading binary with bitfields', () => {
       field: number
     }
 
-    expectReadTest([0x30, 0x01, 0x05], Header).toMatchObject({
+    expect([0x30, 0x01, 0x05]).toBinReadAs(Header, {
       bf: {
         field1: 0,
         field2: 0b1100000000,
@@ -614,14 +609,14 @@ describe('Reading binary with bitfields', () => {
       field: number
     }
 
-    expectReadTest([0x30, 0x41, 0x05], Header, BinaryCursorEndianness.LittleEndian).toMatchObject({
+    expect([0x30, 0x41, 0x05]).toBinReadAs(Header, {
       bf: {
         field1: 1,
         field2: 0b0000010011,
         field3: 0,
       },
       field: 5,
-    })
+    }, { endian: BinaryCursorEndianness.LittleEndian })
   })
 })
 
@@ -633,7 +628,7 @@ describe('Reading binary definition with PrePost decorators', () => {
       value: number
     }
 
-    expectReadTest([0x01, 0x02, 0x03, 0x04], Protocol).toMatchObject({
+    expect([0x01, 0x02, 0x03, 0x04]).toBinReadAs(Protocol, {
       value: 0x03,
     })
   })
@@ -650,9 +645,9 @@ describe('Reading binary definition with PrePost decorators', () => {
       }
     }
 
-    expectReadTest([0x01, 0x02, 0x03, 0x04], Protocol, BinaryCursorEndianness.BigEndian, {}, 2).toMatchObject({
+    expect([0x01, 0x02, 0x03, 0x04]).toBinReadAs(Protocol, {
       value: 0x03,
-    })
+    }, { args: [2] })
   })
   it('should change the endianness and then set it back', () => {
     class Protocol {
@@ -667,7 +662,7 @@ describe('Reading binary definition with PrePost decorators', () => {
       value_3: number
     }
 
-    expectReadTest([0x01, 0x02, 0x03, 0x04, 0x05, 0x06], Protocol).toMatchObject({
+    expect([0x01, 0x02, 0x03, 0x04, 0x05, 0x06]).toBinReadAs(Protocol, {
       value_1: 0x0102,
       value_2: 0x0403,
       value_3: 0x0506,
@@ -686,7 +681,7 @@ describe('Reading binary definition with PrePost decorators', () => {
       value_3: number
     }
 
-    expectReadTest([0x01, 0x02, 0x03, 0x04, 0x05, 0x06], Protocol).toMatchObject({
+    expect([0x01, 0x02, 0x03, 0x04, 0x05, 0x06]).toBinReadAs(Protocol, {
       value_1: 0x0201,
       value_2: 0x0403,
       value_3: 0x0605,
@@ -702,7 +697,7 @@ describe('Reading binary definition with PrePost decorators', () => {
       value: number
     }
 
-    expectReadTest([0x00, 0x01, 0x02], Protocol, BinaryCursorEndianness.BigEndian).toMatchObject({
+    expect([0x00, 0x01, 0x02]).toBinReadAs(Protocol, {
       value: 0x0201,
     })
   })
@@ -719,9 +714,9 @@ describe('Reading binary definition with PrePost decorators', () => {
       }
     }
 
-    expectReadTest([0x01, 0x02], Protocol, BinaryCursorEndianness.BigEndian, 0).toMatchObject({
+    expect([0x01, 0x02]).toBinReadAs(Protocol, {
       value: 0x0201,
-    })
+    }, { args: [0] })
   })
   it('should peek the cursor to the mentionned address', () => {
     class Protocol {
@@ -780,10 +775,10 @@ describe('Reading binary definition with PrePost decorators', () => {
       }
     }
 
-    expectReadTest([0x01, 0x02, 0x03, 0x04], Protocol, BinaryCursorEndianness.BigEndian, {}, 2).toMatchObject({
+    expect([0x01, 0x02, 0x03, 0x04]).toBinReadAs(Protocol, {
       value: 0x01,
       value_2: 0x03,
-    })
+    }, { args: [2] })
   })
   it('should move the cursor if the size is not met', () => {
     @EnsureSize('_size')
@@ -803,7 +798,7 @@ describe('Reading binary definition with PrePost decorators', () => {
       blocks: Block[]
     }
 
-    expectReadTest([0x01, 0x02, 0x03, 0x00, 0x04, 0x05, 0x06, 0x00], Protocol, BinaryCursorEndianness.BigEndian, {}, 2).toMatchObject({
+    expect([0x01, 0x02, 0x03, 0x00, 0x04, 0x05, 0x06, 0x00]).toBinReadAs(Protocol, {
       block_size: 4,
       blocks: [{ content: [0x01, 0x02, 0x03] }, { content: [0x04, 0x05, 0x06] }]
     })
@@ -824,10 +819,10 @@ describe('Reading binary definition with Ctx decorators', () => {
 
     const ctx = { Settings: { Count: 3 } }
 
-    expectReadTest([0x01, 0x02, 0x03], Protocol, BinaryCursorEndianness.LittleEndian, ctx).toMatchObject({
+    expect([0x01, 0x02, 0x03]).toBinReadAs(Protocol, {
       data_type: 3,
       foo: [1, 2, 3],
-    })
+    }, { endian: BinaryCursorEndianness.LittleEndian, ctx })
 
     expect(ctx).toMatchObject({ Settings: { Count: 3, Value: [1, 2, 3] } })
   })
