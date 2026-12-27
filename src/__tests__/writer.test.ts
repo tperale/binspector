@@ -1,20 +1,7 @@
 import { Bitfield, Relation, Choice, Count, Matrix, Peek, Offset, Endian, NullTerminatedString, TransformScale, TransformOffset, Transform, Until, EnsureSize, Uint8, Uint16, Ascii, Char, Utf8, Utf16, Utf32, Padding, Flatten } from '../decorators/index.ts'
-import { ExecutionScope, InstantiableObject, PrimitiveSymbol, EOF } from '../types.ts'
+import { ExecutionScope, PrimitiveSymbol, EOF } from '../types.ts'
 import { binwrite } from '../writer.ts'
-import { binread } from '../reader.ts'
-import { BinaryReader, BinaryCursorEndianness } from '../cursor.ts'
-
-function expectWriteTest<Target extends object> (instance: Target, buf: number[], endian: BinaryCursorEndianness = BinaryCursorEndianness.BigEndian) {
-  const writtenBuf = binwrite(instance, { endian })
-
-  expect(writtenBuf).toBeEqualArrayBuffer(Uint8Array.from(buf))
-}
-
-function decodeEncodeTest<Target extends object> (ObjectDefinition: InstantiableObject<Target>, buf: number[], endian: BinaryCursorEndianness = BinaryCursorEndianness.BigEndian) {
-  const decoded = binread(new BinaryReader(Uint8Array.from(buf), endian), ObjectDefinition)
-
-  expectWriteTest(decoded, buf, endian)
-}
+import { BinaryCursorEndianness } from '../cursor.ts'
 
 describe('Binary Writter testing', () => {
   it('should output a buffer', () => {
@@ -26,7 +13,7 @@ describe('Binary Writter testing', () => {
       y: number
     }
 
-    decodeEncodeTest(Protocol, [0x09, 0x20])
+    expect([0x09, 0x20]).toBinReadWriteAs(Protocol)
   })
   it('should output content of nested js object', () => {
     class Coord {
@@ -55,7 +42,7 @@ describe('Binary Writter testing', () => {
       }
     }
 
-    decodeEncodeTest(Protocol, [0x01, 0x02, 0x03, 0x04])
+    expect([0x01, 0x02, 0x03, 0x04]).toBinReadWriteAs(Protocol)
   })
   it('should read character', () => {
     class Protocol {
@@ -63,7 +50,7 @@ describe('Binary Writter testing', () => {
       character: string
     }
 
-    decodeEncodeTest(Protocol, [0x41])
+    expect([0x41]).toBinReadWriteAs(Protocol)
   })
   it('should work with controller', () => {
     class Protocol {
@@ -75,7 +62,7 @@ describe('Binary Writter testing', () => {
       buf: number[]
     }
 
-    decodeEncodeTest(Protocol, [0x02, 0x01, 0x02])
+    expect([0x02, 0x01, 0x02]).toBinReadWriteAs(Protocol)
   })
   it('should work with controller and subtype', () => {
     class Coord {
@@ -95,7 +82,7 @@ describe('Binary Writter testing', () => {
       buf: Coord[]
     }
 
-    decodeEncodeTest(Protocol, [0x02, 0x01, 0x02, 0x03, 0x04])
+    expect([0x02, 0x01, 0x02, 0x03, 0x04]).toBinReadWriteAs(Protocol)
   })
   it('should parse content as string', () => {
     class Protocol {
@@ -111,7 +98,7 @@ describe('Binary Writter testing', () => {
       array: string[]
     }
 
-    decodeEncodeTest(Protocol, [0x03, 0x41, 0x42, 0x43, 0x41, 0x42, 0x43])
+    expect([0x03, 0x41, 0x42, 0x43, 0x41, 0x42, 0x43]).toBinReadWriteAs(Protocol)
   })
   it('should work with chained controller', () => {
     class Protocol {
@@ -121,7 +108,7 @@ describe('Binary Writter testing', () => {
       buf: number[]
     }
 
-    decodeEncodeTest(Protocol, [0x01, 0x02, 0x03, 0x04, 0x05, 0x06])
+    expect([0x01, 0x02, 0x03, 0x04, 0x05, 0x06]).toBinReadWriteAs(Protocol)
   })
   it('@Matrix: with chained relation', () => {
     class Coord {
@@ -138,7 +125,7 @@ describe('Binary Writter testing', () => {
       buf: Coord[][]
     }
 
-    decodeEncodeTest(Protocol, [0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08])
+    expect([0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08]).toBinReadWriteAs(Protocol)
   })
   it('@Matrix: with alignment', () => {
     class Protocol {
@@ -147,7 +134,7 @@ describe('Binary Writter testing', () => {
       field: number[][]
     }
 
-    decodeEncodeTest(Protocol, [0x1, 0x2, 0x3, 0x0, 0x5, 0x6, 0x7, 0x0])
+    expect([0x1, 0x2, 0x3, 0x0, 0x5, 0x6, 0x7, 0x0]).toBinReadWriteAs(Protocol)
   })
   it('@Matrix: with reference to other properties', () => {
     class Protocol {
@@ -159,7 +146,7 @@ describe('Binary Writter testing', () => {
       field: number[][]
     }
 
-    decodeEncodeTest(Protocol, [0x1, 0x2, 0x3, 0x0, 0x5, 0x6, 0x7, 0x0])
+    expect([0x1, 0x2, 0x3, 0x0, 0x5, 0x6, 0x7, 0x0]).toBinReadWriteAs(Protocol)
   })
   it('@Matrix: with reference to other properties', () => {
     class Protocol {
@@ -175,7 +162,7 @@ describe('Binary Writter testing', () => {
       field: number[][]
     }
 
-    decodeEncodeTest(Protocol, [0x1, 0x2, 0x3, 0x0, 0x5, 0x6, 0x7, 0x0])
+    expect([0x1, 0x2, 0x3, 0x0, 0x5, 0x6, 0x7, 0x0]).toBinReadWriteAs(Protocol)
   })
   it('@Utf8: support encoding', () => {
     class Protocol {
@@ -184,9 +171,9 @@ describe('Binary Writter testing', () => {
       field: string
     }
 
-    decodeEncodeTest(Protocol, [
+    expect([
       0x47, 0x72, 0xc3, 0xb6, 0xc3, 0x9f, 0x65
-    ])
+    ]).toBinReadWriteAs(Protocol)
   })
   it('@Utf16: support encoding w/ BigEndian', () => {
     class Protocol {
@@ -196,9 +183,9 @@ describe('Binary Writter testing', () => {
       field: string
     }
 
-    decodeEncodeTest(Protocol, [
+    expect([
       0x00, 0x47, 0x00, 0x72, 0x00, 0xf6, 0x00, 0xdf, 0x00, 0x65
-    ])
+    ]).toBinReadWriteAs(Protocol)
   })
   it('@Utf16: support encoding w/ overflow char', () => {
     class Protocol {
@@ -208,9 +195,9 @@ describe('Binary Writter testing', () => {
       field: string
     }
 
-    decodeEncodeTest(Protocol, [
+    expect([
       0x00, 0x48, 0x00, 0x65, 0x00, 0x6c, 0x00, 0x6c, 0x00, 0x6f, 0x00, 0x20, 0xd8, 0x3d, 0xde, 0x0a
-    ])
+    ]).toBinReadWriteAs(Protocol)
   })
   it('@Utf16: support encoding w/ overflow char & LittleEndian', () => {
     class Protocol {
@@ -220,9 +207,9 @@ describe('Binary Writter testing', () => {
       field: string
     }
 
-    decodeEncodeTest(Protocol, [
+    expect([
       0x48, 0x00, 0x65, 0x00, 0x6c, 0x00, 0x6c, 0x00, 0x6f, 0x00, 0x20, 0x00, 0x3d, 0xd8, 0x0a, 0xde
-    ])
+    ]).toBinReadWriteAs(Protocol)
   })
   it('@Utf32: support encoding', () => {
     class Protocol {
@@ -232,9 +219,9 @@ describe('Binary Writter testing', () => {
       field: string
     }
 
-    decodeEncodeTest(Protocol, [
+    expect([
       0x00, 0x00, 0x00, 0x48, 0x00, 0x00, 0x00, 0x65, 0x00, 0x00, 0x00, 0x6c, 0x00, 0x00, 0x00, 0x6c, 0x00, 0x00, 0x00, 0x6f, 0x00, 0x00, 0x00, 0x20, 0x00, 0x01, 0xf6, 0x0a
-    ])
+    ]).toBinReadWriteAs(Protocol)
   })
   it('should work with null temrinated string', () => {
     class Protocol {
@@ -242,7 +229,7 @@ describe('Binary Writter testing', () => {
       buf: string[]
     }
 
-    decodeEncodeTest(Protocol, [0x68, 0x65, 0x6c, 0x6c, 0x6f, 0x00])
+    expect([0x68, 0x65, 0x6c, 0x6c, 0x6f, 0x00]).toBinReadWriteAs(Protocol)
   })
   it('should work with @NullTerminatedString and padding', () => {
     class Protocol {
@@ -251,7 +238,7 @@ describe('Binary Writter testing', () => {
       buf: string[]
     }
 
-    decodeEncodeTest(Protocol, [0x68, 0x65, 0x6c, 0x6c, 0x6f, 0x00, 0x00, 0x00])
+    expect([0x68, 0x65, 0x6c, 0x6c, 0x6f, 0x00, 0x00, 0x00]).toBinReadWriteAs(Protocol)
   })
   it('should work with chained controller that parse strings', () => {
     class Protocol {
@@ -260,7 +247,7 @@ describe('Binary Writter testing', () => {
       buf: string[]
     }
 
-    decodeEncodeTest(Protocol, [0x68, 0x65, 0x6c, 0x6c, 0x6f, 0x00, 0x77, 0x6f, 0x72, 0x6c, 0x64, 0x00])
+    expect([0x68, 0x65, 0x6c, 0x6c, 0x6f, 0x00, 0x77, 0x6f, 0x72, 0x6c, 0x64, 0x00]).toBinReadWriteAs(Protocol)
   })
   it('should work with chained controller that parse strings with padding', () => {
     class ProtocolString {
@@ -275,7 +262,7 @@ describe('Binary Writter testing', () => {
       buf: string[]
     }
 
-    decodeEncodeTest(Protocol, [0x68, 0x65, 0x6c, 0x6c, 0x6f, 0x00, 0x00, 0x00, 0x77, 0x6f, 0x72, 0x6c, 0x64, 0x00, 0x00, 0x00])
+    expect([0x68, 0x65, 0x6c, 0x6c, 0x6f, 0x00, 0x00, 0x00, 0x77, 0x6f, 0x72, 0x6c, 0x64, 0x00, 0x00, 0x00]).toBinReadWriteAs(Protocol)
   })
 })
 
@@ -297,7 +284,7 @@ describe('Writing binary with bitfields', () => {
       bf: BitField
     }
 
-    decodeEncodeTest(Protocol, [0x11])
+    expect([0x11]).toBinReadWriteAs(Protocol)
   })
   it('should work with uncomplete bitfield', () => {
     class BitField {
@@ -319,7 +306,7 @@ describe('Writing binary with bitfields', () => {
       field: number
     }
 
-    decodeEncodeTest(Protocol, [0x30, 0x10, 0x05])
+    expect([0x30, 0x10, 0x05]).toBinReadWriteAs(Protocol)
   })
   it('should work with LittleEndian bitfield', () => {
     class BitField {
@@ -341,7 +328,7 @@ describe('Writing binary with bitfields', () => {
       field: number
     }
 
-    decodeEncodeTest(Protocol, [0x30, 0x40, 0x05], BinaryCursorEndianness.LittleEndian)
+    expect([0x30, 0x40, 0x05]).toBinReadWriteAs(Protocol, { endian: BinaryCursorEndianness.LittleEndian })
   })
 })
 
@@ -353,7 +340,7 @@ describe('Writing binary definition with PrePost decorators', () => {
       value: number
     }
 
-    decodeEncodeTest(Protocol, [0x00, 0x00, 0x03])
+    expect([0x00, 0x00, 0x03]).toBinReadWriteAs(Protocol)
   })
 
   it('should change the endianness and then set it back', () => {
@@ -369,7 +356,7 @@ describe('Writing binary definition with PrePost decorators', () => {
       value_3: number
     }
 
-    decodeEncodeTest(Protocol, [0x01, 0x02, 0x03, 0x04, 0x05, 0x06])
+    expect([0x01, 0x02, 0x03, 0x04, 0x05, 0x06]).toBinReadWriteAs(Protocol)
   })
 
   it('should peek the cursor to the mentionned address', () => {
@@ -382,7 +369,7 @@ describe('Writing binary definition with PrePost decorators', () => {
       first: number
     }
 
-    decodeEncodeTest(Protocol, [0x01, 0x00, 0x03])
+    expect([0x01, 0x00, 0x03]).toBinReadWriteAs(Protocol)
   })
 
   it('should move the cursor if the size is not met', () => {
@@ -395,7 +382,7 @@ describe('Writing binary definition with PrePost decorators', () => {
       value_2: number
     }
 
-    decodeEncodeTest(Protocol, [0x01, 0x00, 0x03])
+    expect([0x01, 0x00, 0x03]).toBinReadWriteAs(Protocol)
   })
 })
 
@@ -407,7 +394,7 @@ describe('Writing binary definition with Transformer decorators', () => {
       data: number
     }
 
-    decodeEncodeTest(Protocol, [0x02])
+    expect([0x02]).toBinReadWriteAs(Protocol)
   })
   it('should work with TransformScale & TransformOffset decorator', () => {
     class Protocol {
@@ -422,7 +409,7 @@ describe('Writing binary definition with Transformer decorators', () => {
       data2: number
     }
 
-    decodeEncodeTest(Protocol, [0x02, 0x01])
+    expect([0x02, 0x01]).toBinReadWriteAs(Protocol)
   })
   it('should work with custom Transformer', () => {
     class Protocol {
@@ -439,7 +426,7 @@ describe('Writing binary definition with Transformer decorators', () => {
       decodedString: string
     }
 
-    decodeEncodeTest(Protocol, [84, 104, 105, 115, 32, 105, 115, 32, 97, 32, 115, 97, 109, 112, 108, 101, 32, 112, 97, 114, 97, 103, 114, 97, 112, 104, 46])
+    expect([84, 104, 105, 115, 32, 105, 115, 32, 97, 32, 115, 97, 109, 112, 108, 101, 32, 112, 97, 114, 97, 103, 114, 97, 112, 104, 46]).toBinReadWriteAs(Protocol)
   })
 })
 
@@ -457,7 +444,7 @@ describe('Writing binary definition with Condition decorators', () => {
       payload: number
     }
 
-    decodeEncodeTest(Protocol, [0x02, 0x00, 0x03])
+    expect([0x02, 0x00, 0x03]).toBinReadWriteAs(Protocol)
   })
 })
 
