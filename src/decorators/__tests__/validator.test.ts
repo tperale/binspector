@@ -1,4 +1,5 @@
 import { useValidators, Enum, Match, Validate } from '../validator.ts'
+import { RelationNotDefinedError, ValidationTestFailed } from '../../error'
 import Meta from '../../metadatas.ts'
 
 function testValidator (TargetClass: new () => any, field: string, preFunc?: (instance: any) => void): void {
@@ -17,7 +18,7 @@ function testValidator (TargetClass: new () => any, field: string, preFunc?: (in
 function testErrorValidator (TargetClass: new () => any, field: string, preFunc?: (instance: any) => void): void {
   expect(() => {
     testValidator(TargetClass, field, preFunc)
-  }).toThrow()
+  }).toThrow(ValidationTestFailed)
 }
 
 describe('Testing validator decorator functions', () => {
@@ -116,13 +117,13 @@ describe('Testing validator decorator functions', () => {
 })
 
 describe('Testing validator decorator errors', () => {
-  it('should throw an error because no relation is present', () => {
+  it('should throw a "RelationNotDefinedError"', () => {
     expect(() => {
       class TestClass {
         @Match(1)
         field: number
       }
-    }).toThrow()
+    }).toThrow(RelationNotDefinedError)
   })
   it('should throw an error because the property is not matching the rule', () => {
     class TestClass {
