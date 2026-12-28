@@ -1,4 +1,4 @@
-const xtermRgb = [
+const xtermRgb: Array<[number, number, number]> = [
   [0x00, 0x00, 0x00],
   [0x80, 0x00, 0x00],
   [0x00, 0x80, 0x00],
@@ -266,7 +266,7 @@ function colorDistance ([red1, green1, blue1]: [number, number, number], [red2, 
 }
 
 function getXtermNumber ({ red, green, blue }: { red: number, green: number, blue: number }): number {
-  const distance = xtermRgb.map((x: [number, number, number]) => {
+  const distance = xtermRgb.map((x) => {
     return colorDistance(x, [red, green, blue])
   })
 
