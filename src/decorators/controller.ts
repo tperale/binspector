@@ -644,12 +644,13 @@ export function MapTo<This extends object, Value, Args extends string> (arr: Str
  * @category Advanced Use
  */
 export function useController<This> (controllers: Array<Controller<This>>, targetInstance: This, cursor: Cursor, reader: ControllerReader): any {
-  const chainedControllers = controllers.reduce((x, cont) => {
-    if (x === null) {
-      return () => cont.controller(targetInstance, cursor, reader)
-    }
-    return () => cont.controller(targetInstance, cursor, x)
-  }, null)
+  if (controllers.length === 0) {
+    return []
+  }
 
-  return chainedControllers !== null ? chainedControllers() : []
+  const chainedControllers = controllers.reduce((x, cont) => {
+    return () => cont.controller(targetInstance, cursor, x)
+  }, reader)
+
+  return chainedControllers()
 }
