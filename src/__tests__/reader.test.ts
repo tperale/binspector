@@ -80,32 +80,6 @@ describe('Reading binary content into js object', () => {
   })
 })
 
-describe('Reading binary with validator', () => {
-  it('should match field with number', () => {
-    class Protocol {
-      @Match(0x01)
-      @Uint8
-      field: number
-    }
-
-    expect([0x01]).toBinReadAs(Protocol, {
-      field: 0x01,
-    })
-  })
-  it('should match field with array', () => {
-    class Protocol {
-      @Match([0x01, 0x02])
-      @Count(2)
-      @Uint8
-      field: number[]
-    }
-
-    expect([0x01, 0x02]).toBinReadAs(Protocol, {
-      field: [0x01, 0x02],
-    })
-  })
-})
-
 describe('Reading binary with controller', () => {
   it('should create u8 array field', () => {
     class Protocol {

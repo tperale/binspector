@@ -1,4 +1,5 @@
 import { useValidators, Enum, Match, Validate } from '../validator.ts'
+import { Uint8, Count } from '../../index'
 import { RelationNotDefinedError, ValidationTestFailed } from '../../error'
 import Meta from '../../metadatas.ts'
 
@@ -237,5 +238,31 @@ describe('@Validator: errors', () => {
         field: number
       }
     }).toThrow(RelationNotDefinedError)
+  })
+})
+
+describe('@Validator: with "binread"', () => {
+  it('should match field with number', () => {
+    class Protocol {
+      @Match(0x01)
+      @Uint8
+      field: number
+    }
+
+    expect([0x01]).toBinReadAs(Protocol, {
+      field: 0x01,
+    })
+  })
+  it('should match field with array', () => {
+    class Protocol {
+      @Match([0x01, 0x02])
+      @Count(2)
+      @Uint8
+      field: number[]
+    }
+
+    expect([0x01, 0x02]).toBinReadAs(Protocol, {
+      field: [0x01, 0x02],
+    })
   })
 })
