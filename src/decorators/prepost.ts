@@ -738,8 +738,10 @@ export function Endian<This> (endianness: BinaryCursorEndianness | ((instance: T
  * @category Decorators
  */
 export function LittleEndian<This> (_: any, context: ClassAndPropertyDecoratorContext<This>): void {
-  prePostClassAndPropertyFunctionDecoratorFactory<This> ('LittleEndian', PreFunctionSymbol, (_, cursor: BinaryCursor) => {
-    cursor.setEndian(BinaryCursorEndianness.LittleEndian)
+  prePostClassAndPropertyFunctionDecoratorFactory<This> ('LittleEndian', PreFunctionSymbol, (_, cursor) => {
+    if (cursor instanceof BinaryCursor) {
+      cursor.setEndian(BinaryCursorEndianness.LittleEndian)
+    }
   })(_, context)
 }
 
@@ -786,8 +788,10 @@ export function LittleEndian<This> (_: any, context: ClassAndPropertyDecoratorCo
  * @category Decorators
  */
 export function BigEndian<This> (_: any, context: ClassAndPropertyDecoratorContext<This>): void {
-  prePostClassAndPropertyFunctionDecoratorFactory<This> ('BigEndian', PreFunctionSymbol, (_, cursor: BinaryCursor) => {
-    cursor.setEndian(BinaryCursorEndianness.BigEndian)
+  prePostClassAndPropertyFunctionDecoratorFactory<This> ('BigEndian', PreFunctionSymbol, (_, cursor) => {
+    if (cursor instanceof BinaryCursor) {
+      cursor.setEndian(BinaryCursorEndianness.BigEndian)
+    }
   })(_, context)
 }
 
