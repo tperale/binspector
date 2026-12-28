@@ -1,6 +1,6 @@
 import { Bitfield } from '../bitfield.ts'
 import { BinaryReader } from '../../cursor.ts'
-import { binread, BinaryCursorEndianness } from '../../index'
+import { binread, BinaryCursorEndianness, Uint8 } from '../../index'
 import { WrongBitfieldClassImplementation, BitfieldTooLargeError } from '../../error.ts'
 import Meta from '../../metadatas.ts'
 import { Relation } from '../primitive.ts'
@@ -209,5 +209,62 @@ describe('@Bitfield: errors', () => {
     }
 
     expect(() => binread(new Uint8Array([1, 2, 3, 4, 5]), TestBitField)).toThrow(BitfieldTooLargeError)
+  })
+})
+
+describe('@Bitfield: with @Relation', () => {
+  it('should create a single relation', () => {
+    class BitField {
+      @Bitfield(1)
+      field1: number
+
+      @Bitfield(3)
+      field2: number
+
+      @Bitfield(4)
+      field3: number
+    }
+
+    class Header {
+      @Relation(BitField)
+      bf: BitField
+    }
+
+    expect([0x11]).toBinReadAs(Header, {
+      bf: {
+        field1: 0,
+        field2: 1,
+        field3: 1,
+      },
+    })
+  })
+  it('should work with multiple relations', () => {
+    class BitField {
+      @Bitfield(2)
+      field1: number
+
+      @Bitfield(10)
+      field2: number
+
+      @Bitfield(3)
+      field3: number
+    }
+
+    class Header {
+      @Relation(BitField)
+      bf: BitField
+
+      @Uint8
+      field: number
+    }
+
+    expect([0x30, 0x01, 0x05]).toBinReadAs(Header, {
+      bf: {
+        field1: 0,
+        field2: 0b1100000000,
+        field3: 0,
+      },
+      field: 5,
+    })
   })
 })
