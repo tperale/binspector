@@ -193,6 +193,18 @@ describe('@Enum', () => {
       })
     })
   })
+
+  it('should not accept an array without the "each" option', () => {
+    class TestClass {
+      // @ts-expect-error an array property requires `each: true`
+      @Enum(Type, { primitiveCheck: false })
+      field: Type[]
+    }
+
+    testErrorValidator(TestClass, 'field', (x) => {
+      x.field = [1, 2]
+    })
+  })
 })
 
 describe('@Validator: options', () => {

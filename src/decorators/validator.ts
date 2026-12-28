@@ -293,6 +293,18 @@ export function Match<This, Value> (matchingValue: Value | Array<Value>, opt?: P
  * }
  * ```
  *
+ * To validate an array, set the `each` option so that every element is checked
+ * against the enum.
+ *
+ * ```typescript
+ * class Protocol {
+ *   @Enum(ReadWrite, { each: true })
+ *   @Count(4)
+ *   @Uint8
+ *   types: ReadWrite[]
+ * }
+ * ```
+ *
  * @remarks
  *
  * 64-bit primitives (`u64`, `i64`) are read as `bigint`. TypeScript enums
@@ -308,7 +320,9 @@ export function Match<This, Value> (matchingValue: Value | Array<Value>, opt?: P
  *
  * @category Decorators
  */
-export function Enum<This, Value> (enumeration: Record<string, Value>, opt?: Partial<ValidatorOptions>): DecoratorType<This, Value | Array<Value>> {
+export function Enum<This, Value> (enumeration: Record<string, Value>, opt: Partial<ValidatorOptions> & { each: true }): DecoratorType<This, Array<Value>>
+export function Enum<This, Value> (enumeration: Record<string, Value>, opt?: Partial<ValidatorOptions> & { each?: false }): DecoratorType<This, Value>
+export function Enum<This, Value> (enumeration: Record<string, Value>, opt?: Partial<ValidatorOptions>): DecoratorType<This, any> {
   function enumerationValidator (value: Value, _: This): boolean {
     return Object.values(enumeration).includes(value)
   }
