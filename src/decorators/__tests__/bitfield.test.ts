@@ -1,40 +1,174 @@
 import { Bitfield } from '../bitfield.ts'
 import { BinaryReader } from '../../cursor.ts'
-import { binread } from '../../index'
+import { binread, BinaryCursorEndianness } from '../../index'
 import { WrongBitfieldClassImplementation, BitfieldTooLargeError } from '../../error.ts'
 import Meta from '../../metadatas.ts'
 import { Relation } from '../primitive.ts'
 
-describe('@Bitfield: basic functions', () => {
-  it('@Bitfield: should parse an uint8', () => {
-    class TestBitField {
-      // The 1st and 2nd bits are set in this field
-      @Bitfield(2)
-      field1: number = 1
+describe('@Bitfield: 8-bits', () => {
+  class IncompleteBitField {
+    @Bitfield(4)
+    field1: number
 
-      // The remaining bit are set into this field
-      @Bitfield(6)
-      field2: number
-    }
+    @Bitfield(3)
+    field2: number
+  }
 
-    expect([0b00001001]).toBinReadAs(TestBitField, { field1: 0, field2: 9 })
+  class CompleteBitField {
+    @Bitfield(2)
+    field1: number = 1
+
+    @Bitfield(6)
+    field2: number
+  }
+
+  it('@Bitfield: incomplete uint8', () => {
+    expect([0b10010001]).toBinReadAs(IncompleteBitField, { field1: 9, field2: 0 })
   })
-  it('@Bitfield: should parse an uncomplete uint16', () => {
-    class TestBitField {
-      @Bitfield(3)
-      flag1: number
 
-      @Bitfield(3)
-      flag2: number
+  it('@Bitfield: complete uint8', () => {
+    expect([0b00001001]).toBinReadAs(CompleteBitField, { field1: 0, field2: 9 })
+  })
 
-      @Bitfield(4)
-      flag3: number
+  it('@Bitfield: incomplete uint8 E2E', () => {
+    expect([0b10010000]).toBinReadWriteAs(IncompleteBitField)
+  })
 
-      @Bitfield(4)
-      flag4: number
-    }
+  it('@Bitfield: complete uint8 E2E', () => {
+    expect([0b00001001]).toBinReadWriteAs(CompleteBitField)
+  })
+})
 
-    expect([0b00100101, 0b01010000]).toBinReadAs(TestBitField, { flag1: 0b001, flag2: 0b001, flag3: 0b0101, flag4: 0b0100 })
+describe('@Bitfield: 16-bits', () => {
+  class IncompleteBitField {
+    @Bitfield(7)
+    flag1: number
+
+    @Bitfield(7)
+    flag2: number
+  }
+
+  class CompleteBitField {
+    @Bitfield(8)
+    flag1: number
+
+    @Bitfield(8)
+    flag2: number
+  }
+
+  it('@Bitfield: incomplete uint16 w/ BigEndian', () => {
+    expect([0b00000010, 0b00001000]).toBinReadAs(IncompleteBitField, { flag1: 0b001, flag2: 0b010 })
+  })
+  it('@Bitfield: incomplete uint16 w/ LittleEndian', () => {
+    expect([0b00001000, 0b00000010]).toBinReadAs(IncompleteBitField, { flag1: 0b0001, flag2: 0b0010 }, { endian: BinaryCursorEndianness.LittleEndian })
+  })
+  it('@Bitfield: complete uint16 w/ BigEndian', () => {
+    expect([0b00000001, 0b00000010]).toBinReadAs(CompleteBitField, { flag1: 0b0001, flag2: 0b0010 })
+  })
+  it('@Bitfield: complete uint16 w/ LittleEndian', () => {
+    expect([0b00000001, 0b00000010]).toBinReadAs(CompleteBitField, { flag1: 0b0010, flag2: 0b0001 }, { endian: BinaryCursorEndianness.LittleEndian })
+  })
+
+  it('@Bitfield: incomplete uint16 E2E w/ BigEndian', () => {
+    expect([0b00000010, 0b00001000]).toBinReadWriteAs(IncompleteBitField)
+  })
+  it('@Bitfield: incomplete uint16 E2E w/ LittleEndian', () => {
+    expect([0b00001000, 0b00000010]).toBinReadWriteAs(IncompleteBitField, { endian: BinaryCursorEndianness.LittleEndian })
+  })
+  it('@Bitfield: complete uint16 E2E w/ BigEndian', () => {
+    expect([0b00000001, 0b00000010]).toBinReadWriteAs(CompleteBitField)
+  })
+  it('@Bitfield: complete uint16 E2E w/ LittleEndian', () => {
+    expect([0b00000001, 0b00000010]).toBinReadWriteAs(CompleteBitField, { endian: BinaryCursorEndianness.LittleEndian })
+  })
+})
+
+describe('@Bitfield: 24-bits', () => {
+  class IncompleteBitField {
+    @Bitfield(11)
+    flag1: number
+
+    @Bitfield(11)
+    flag2: number
+  }
+
+  class CompleteBitField {
+    @Bitfield(12)
+    flag1: number
+
+    @Bitfield(12)
+    flag2: number
+  }
+
+  it('@Bitfield: incomplete uint24 w/ BigEndian', () => {
+    expect([0x00, 0x20, 0x08]).toBinReadAs(IncompleteBitField, { flag1: 0x01, flag2: 0x02 })
+  })
+  it('@Bitfield: incomplete uint24 w/ LittleEndian', () => {
+    expect([0x08, 0x20, 0x00]).toBinReadAs(IncompleteBitField, { flag1: 0x01, flag2: 0x02 }, { endian: BinaryCursorEndianness.LittleEndian })
+  })
+  it('@Bitfield: complete uint24 w/ BigEndian', () => {
+    expect([0x00, 0x10, 0x02]).toBinReadAs(CompleteBitField, { flag1: 0x01, flag2: 0x02 })
+  })
+  it('@Bitfield: complete uint24 w/ LittleEndian', () => {
+    expect([0x02, 0x10, 0x00]).toBinReadAs(CompleteBitField, { flag1: 0x01, flag2: 0x02 }, { endian: BinaryCursorEndianness.LittleEndian })
+  })
+  it('@Bitfield: incomplete uint24 E2E w/ BigEndian', () => {
+    expect([0x00, 0x20, 0x08]).toBinReadWriteAs(IncompleteBitField)
+  })
+  it('@Bitfield: incomplete uint24 E2E w/ LittleEndian', () => {
+    expect([0x08, 0x20, 0x00]).toBinReadWriteAs(IncompleteBitField, { endian: BinaryCursorEndianness.LittleEndian })
+  })
+  it('@Bitfield: complete uint24 E2E w/ BigEndian', () => {
+    expect([0x00, 0x10, 0x02]).toBinReadWriteAs(CompleteBitField)
+  })
+  it('@Bitfield: complete uint24 E2E w/ LittleEndian', () => {
+    expect([0x02, 0x10, 0x00]).toBinReadWriteAs(CompleteBitField, { endian: BinaryCursorEndianness.LittleEndian })
+  })
+})
+
+describe('@Bitfield: 32-bits', () => {
+  class IncompleteBitField {
+    @Bitfield(15)
+    flag1: number
+
+    @Bitfield(15)
+    flag2: number
+  }
+
+  class CompleteBitField {
+    @Bitfield(16)
+    flag1: number
+
+    @Bitfield(8)
+    flag2: number
+
+    @Bitfield(8)
+    flag3: number
+  }
+
+  it('@Bitfield: incomplete uint32 w/ BigEndian', () => {
+    expect([0x00, 0x02, 0x00, 0x08]).toBinReadAs(IncompleteBitField, { flag1: 0x01, flag2: 0x02 })
+  })
+  it('@Bitfield: incomplete uint32 w/ LittleEndian', () => {
+    expect([0x08, 0x00, 0x02, 0x00]).toBinReadAs(IncompleteBitField, { flag1: 0x01, flag2: 0x02 }, { endian: BinaryCursorEndianness.LittleEndian })
+  })
+  it('@Bitfield: complete uint32 w/ BigEndian', () => {
+    expect([0x00, 0x01, 0x02, 0x03]).toBinReadAs(CompleteBitField, { flag1: 0x01, flag2: 0x02, flag3: 0x03 })
+  })
+  it('@Bitfield: complete uint32 w/ LittleEndian', () => {
+    expect([0x03, 0x02, 0x01, 0x00]).toBinReadAs(CompleteBitField, { flag1: 0x01, flag2: 0x02, flag3: 0x03 }, { endian: BinaryCursorEndianness.LittleEndian })
+  })
+  it('@Bitfield: incomplete uint32 E2E w/ BigEndian', () => {
+    expect([0x00, 0x02, 0x00, 0x08]).toBinReadWriteAs(IncompleteBitField)
+  })
+  it('@Bitfield: incomplete uint32 E2E w/ LittleEndian', () => {
+    expect([0x08, 0x00, 0x02, 0x00]).toBinReadWriteAs(IncompleteBitField, { endian: BinaryCursorEndianness.LittleEndian })
+  })
+  it('@Bitfield: complete uint32 E2E w/ BigEndian', () => {
+    expect([0x00, 0x01, 0x02, 0x03]).toBinReadWriteAs(CompleteBitField)
+  })
+  it('@Bitfield: complete uint32 E2E w/ LittleEndian', () => {
+    expect([0x03, 0x02, 0x01, 0x00]).toBinReadWriteAs(CompleteBitField, { endian: BinaryCursorEndianness.LittleEndian })
   })
 })
 
@@ -75,39 +209,5 @@ describe('@Bitfield: errors', () => {
     }
 
     expect(() => binread(new Uint8Array([1, 2, 3, 4, 5]), TestBitField)).toThrow(BitfieldTooLargeError)
-  })
-})
-
-describe('@Bitfield: E2E', () => {
-  it('handles a 16-bit group', () => {
-    class TestBitField {
-      @Bitfield(8)
-      a: number
-
-      @Bitfield(8)
-      b: number
-    }
-
-    expect([0xAB, 0xCD]).toBinReadWriteAs(TestBitField)
-  })
-
-  it('handles a 24-bit group', () => {
-    class TestBitField {
-      @Bitfield(12)
-      a: number
-
-      @Bitfield(12)
-      b: number
-    }
-
-    expect([0xAB, 0xCD, 0xEF]).toBinReadWriteAs(TestBitField)
-  })
-  it('handles a 32-bit field', () => {
-    class TestBitField {
-      @Bitfield(32)
-      a: number
-    }
-
-    expect([0x92, 0x34, 0x56, 0x78]).toBinReadWriteAs(TestBitField)
   })
 })
