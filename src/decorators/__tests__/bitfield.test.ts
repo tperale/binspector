@@ -1,18 +1,9 @@
-import { useBitField, Bitfield } from '../bitfield.ts'
+import { Bitfield } from '../bitfield.ts'
 import { BinaryReader } from '../../cursor.ts'
+import { binread } from '../../index'
 import { WrongBitfieldClassImplementation, BitfieldTooLargeError } from '../../error.ts'
 import Meta from '../../metadatas.ts'
 import { Relation } from '../primitive.ts'
-
-function testBitfield (TargetClass: new () => any, content: number[], match: any) {
-  const instance = new TargetClass()
-
-  const bitfields = Meta.getBitFields(TargetClass[Symbol.metadata] as DecoratorMetadataObject)
-
-  const cur = new BinaryReader(new Uint8Array(content).buffer)
-
-  expect(useBitField(bitfields, instance, cur)).toMatchObject(match)
-}
 
 describe('@Bitfield: basic functions', () => {
   it('@Bitfield: should parse an uint8', () => {
@@ -26,7 +17,7 @@ describe('@Bitfield: basic functions', () => {
       field2: number
     }
 
-    testBitfield(TestBitField, [0b00001001], { field1: 0, field2: 9 })
+    expect([0b00001001]).toBinReadAs(TestBitField, { field1: 0, field2: 9 })
   })
   it('@Bitfield: should parse an uncomplete uint16', () => {
     class TestBitField {
@@ -43,7 +34,7 @@ describe('@Bitfield: basic functions', () => {
       flag4: number
     }
 
-    testBitfield(TestBitField, [0b00100101, 0b01010000], { flag1: 0b001, flag2: 0b001, flag3: 0b0101, flag4: 0b0100 })
+    expect([0b00100101, 0b01010000]).toBinReadAs(TestBitField, { flag1: 0b001, flag2: 0b001, flag3: 0b0101, flag4: 0b0100 })
   })
 })
 
@@ -83,7 +74,7 @@ describe('@Bitfield: errors', () => {
       field1: number = 1
     }
 
-    expect(() => testBitfield(TestBitField, [1, 2, 3, 4, 5], {})).toThrow(BitfieldTooLargeError)
+    expect(() => binread(new Uint8Array([1, 2, 3, 4, 5]), TestBitField)).toThrow(BitfieldTooLargeError)
   })
 })
 
