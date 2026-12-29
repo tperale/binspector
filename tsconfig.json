@@ -8,9 +8,8 @@
     "target": "es2022",
     "allowImportingTsExtensions": true,
     "rewriteRelativeImportExtensions": true,
-    "strict": false,
-    "noImplicitAny": true,
-    "strictNullChecks": true,
+    "strict": true,
+    "strictPropertyInitialization": false,
     "lib": ["esnext", "esnext.decorators", "dom"],
     "types": ["node", "jest"]
   },
