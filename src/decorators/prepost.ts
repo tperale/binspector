@@ -49,7 +49,7 @@
  */
 import { ClassMetaDescriptor, NumberOrRecursiveKey, type PropertyMetaDescriptor, createClassMetaDescriptor, createPropertyMetaDescriptor, recursiveGet } from './common.ts'
 import { relationExistsOrThrow } from '../error.ts'
-import { ExecutionScope, type ClassAndPropertyDecoratorType, type ClassAndPropertyDecoratorContext, type DecoratorType, type Context } from '../types.ts'
+import { ExecutionScope, type ClassAndPropertyDecoratorType, type ClassAndPropertyDecoratorContext, type DecoratorType, type Context, type ClassDecoratorType } from '../types.ts'
 import { type Cursor, BinaryCursor, BinaryCursorEndianness } from '../cursor.ts'
 import Meta from '../metadatas.ts'
 import { isRelation, Relation } from './primitive.ts'
@@ -199,7 +199,7 @@ function prePostFunctionDecoratorFactory<This> (name: string, typeSym: PrePostSy
  *
  * @category Advanced Use
  */
-function prePostClassFunctionDecoratorFactory<This> (name: string, typeSym: PrePostSymbols, func: PrePostFunction<This>, opt: Partial<PrePostOptions> = PrePostOptionsDefault): ClassAndPropertyDecoratorType<This> {
+function prePostClassFunctionDecoratorFactory<This> (name: string, typeSym: PrePostSymbols, func: PrePostFunction<This>, opt: Partial<PrePostOptions> = PrePostOptionsDefault): ClassDecoratorType<This> {
   const options = { ...PrePostOptionsDefault, ...opt }
 
   return function (_: new() => This, context: ClassDecoratorContext<new (...args: any) => This>) {
