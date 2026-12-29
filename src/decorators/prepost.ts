@@ -829,7 +829,7 @@ type ValueSetFunction<This, Value> = (instance: This) => Value
  *
  * @param {ValueSetFunction} setter Function that will store the return value in the decorated property.
  * @param {Partial<PrePostOptions>} [opt] Optional configution.
- * @returns {DecoratorType} The class or property decorator function.
+ * @returns {DecoratorType} The property decorator function.
  *
  * @throws {@link Primitive.RelationAlreadyDefinedError} if a relation metadata is found.
  */
