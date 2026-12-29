@@ -48,7 +48,7 @@ export type Context<This, Value> =
 /**
  * DecoratorType.
  */
-export type DecoratorType<This, Value> = (target: undefined, context: Context<This, Value>) => void
+export type DecoratorType<This, Value> = (target: any, context: Context<This, Value>) => void
 export type ClassAndPropertyDecoratorContext<This> = ClassDecoratorContext<InstantiableObject<This>> | Context<This, unknown>
 export type ClassAndPropertyDecoratorType<This> = (target: any, context: ClassAndPropertyDecoratorContext<This>) => void
 export type ClassDecoratorType<This> = (target: any, context: ClassDecoratorContext<InstantiableObject<This>>) => void
