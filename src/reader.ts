@@ -31,12 +31,12 @@ interface BinreadOptions {
 
 function _binread<Target extends object> (content: BinaryReader, instance: Target, opt: BinreadOptions): Target {
   const ObjectDefinitionName = instance.constructor.name
-  function getBinReader (field: PropertyType<Target>, instance: Target): (meta?: Partial<BinspectorMetaPropertiesComponent>, arg?: any) => any {
+  function getBinReader (field: PropertyType<Target>, instance: Target): (meta: Partial<BinspectorMetaPropertiesComponent>, arg?: any) => any {
     if (isPrimitiveRelation(field)) {
       return () =>
         content.read(field.primitive)
     } else if (isRelation(field)) {
-      return (meta: Partial<BinspectorMetaClass>, readerArgs?: any[]) => {
+      return (meta: Partial<BinspectorMetaPropertiesComponent>, readerArgs?: any[]) => {
         const finalArgs = field.args !== undefined
           ? field.args(instance)
           : readerArgs !== undefined
