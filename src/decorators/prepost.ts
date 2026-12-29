@@ -495,7 +495,7 @@ export function Offset<This extends object, Args extends string> (offset: Number
  * @category Decorators
  */
 export function Peek<This extends object, Args extends string> (offset?: NumberOrRecursiveKey<This, Args> | ((instance: This, cursor: Cursor) => number), opt?: Partial<PrePostOptions>): ClassAndPropertyDecoratorType<This> {
-  return function (_: undefined, context: ClassAndPropertyDecoratorContext<This>) {
+  return function (_: any, context: ClassAndPropertyDecoratorContext<This>) {
     preFunctionDecoratorFactory<This>('pre-peek', (targetInstance, cursor) => {
       const preOff = cursor.offset()
       postFunctionDecoratorFactory<This>('post-peek', (_, cursor) => {
@@ -560,7 +560,7 @@ export function Peek<This extends object, Args extends string> (offset?: NumberO
  * @category Decorators
  */
 export function EnsureSize<This extends object, Args extends string> (size: NumberOrRecursiveKey<This, Args> | ((instance: This, cursor: Cursor) => number), opt?: Partial<PrePostOptions>): ClassAndPropertyDecoratorType<This> {
-  return function (_: undefined, context: ClassAndPropertyDecoratorContext<This>) {
+  return function (_: any, context: ClassAndPropertyDecoratorContext<This>) {
     preFunctionDecoratorFactory<This>('pre-ensure', (targetInstance, cursor) => {
       const preRead = cursor.offset()
       const sizeCompute
