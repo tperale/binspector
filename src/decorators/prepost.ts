@@ -163,14 +163,14 @@ function _prePostBuildMeta<This> (context: ClassAndPropertyDecoratorContext<This
  * or 'Post' decorator.
  * @param {PrePostFunction} func The function to be executed.
  * @param {Partial<PrePostOptions>} [opt] Optional configution.
- * @returns {ClassAndPropertyDecoratorType<This>} The property decorator function.
+ * @returns {DecoratorType<This, unknown>} The property decorator function.
  *
  * @category Advanced Use
  */
-function prePostFunctionDecoratorFactory<This> (name: string, typeSym: PrePostSymbols, func: PrePostFunction<This>, opt: Partial<PrePostOptions> = PrePostOptionsDefault): ClassAndPropertyDecoratorType<This> {
+function prePostFunctionDecoratorFactory<This> (name: string, typeSym: PrePostSymbols, func: PrePostFunction<This>, opt: Partial<PrePostOptions> = PrePostOptionsDefault): DecoratorType<This, unknown> {
   const options = { ...PrePostOptionsDefault, ...opt }
 
-  return function (_: any, context: ClassFieldDecoratorContext<This>) {
+  return function (_: any, context: Context<This, unknown>) {
     if (options.primitiveCheck) {
       relationExistsOrThrow(context.metadata, context)
     }
