@@ -921,14 +921,24 @@ export function SharePropertiesWithRelation<This extends object> (opt?: Partial<
     const associatedMeta = associatedRelation.relation[Symbol.metadata] as NonNullable<DecoratorMetadataObject>
 
     Pre((x: This) => {
-      const innerPreMeta = _prePostBuildMeta(context, 'pre-inner-share-properties-with-relation', PreFunctionSymbol, (inner: any) => {
-        // The following `{ ...x, ...inner }` will assign every property
-        // of the `x` instance to the virtual `inner` one except for the one
-        // that has already been defined in the `inner` instance.
-        // During the write process the `Flatten` decorator will already
-        // defines a property.
-        Object.assign(inner, { ...x, ...inner })
-      }, { ...PrePostOptionsDefault, ...opt })
+      const innerPreMeta: PrePostClass<any> = {
+        ...createClassMetaDescriptor(
+          PreClassFunctionSymbol,
+          'pre-inner-share-properties-with-relation',
+          associatedMeta,
+          associatedRelation.relation.name,
+        ),
+        options: { ...PrePostOptionsDefault, ...opt },
+        func: (inner: any) => {
+          // The following `{ ...x, ...inner }` will assign every property
+          // of the `x` instance to the virtual `inner` one except for the one
+          // that has already been defined in the `inner` instance.
+          // During the write process the `Flatten` decorator will already
+          // defines a property.
+          Object.assign(inner, { ...x, ...inner })
+        },
+      }
+
       Meta.setPrePost(associatedMeta, PreClassFunctionSymbol, innerPreMeta)
 
       Post(() => {
