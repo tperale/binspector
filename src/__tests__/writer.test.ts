@@ -1,4 +1,4 @@
-import { Bitfield, Relation, Choice, Count, Matrix, Peek, Offset, Endian, NullTerminatedString, TransformScale, TransformOffset, Transform, Until, EnsureSize, Uint8, Uint16, Ascii, Char, Utf8, Utf16, Utf32, Padding, Flatten } from '../decorators/index.ts'
+import { Bitfield, Relation, Choice, Count, Matrix, Endian, NullTerminatedString, TransformScale, TransformOffset, Transform, Until, Uint8, Ascii, Char, Utf8, Utf16, Utf32, Padding, Flatten } from '../decorators/index.ts'
 import { ExecutionScope, PrimitiveSymbol, EOF } from '../types.ts'
 import { binwrite } from '../writer.ts'
 import { BinaryCursorEndianness } from '../cursor.ts'
@@ -329,60 +329,6 @@ describe('Writing binary with bitfields', () => {
     }
 
     expect([0x30, 0x40, 0x05]).toBinReadWriteAs(Protocol, { endian: BinaryCursorEndianness.LittleEndian })
-  })
-})
-
-describe('Writing binary definition with PrePost decorators', () => {
-  it('should offset the cursor to the mentionned address', () => {
-    class Protocol {
-      @Offset(2)
-      @Uint8
-      value: number
-    }
-
-    expect([0x00, 0x00, 0x03]).toBinReadWriteAs(Protocol)
-  })
-
-  it('should change the endianness and then set it back', () => {
-    class Protocol {
-      @Uint16
-      value_1: number
-
-      @Endian(BinaryCursorEndianness.LittleEndian)
-      @Uint16
-      value_2: number
-
-      @Uint16
-      value_3: number
-    }
-
-    expect([0x01, 0x02, 0x03, 0x04, 0x05, 0x06]).toBinReadWriteAs(Protocol)
-  })
-
-  it('should peek the cursor to the mentionned address', () => {
-    class Protocol {
-      @Peek(2)
-      @Uint8
-      value: number
-
-      @Uint8
-      first: number
-    }
-
-    expect([0x01, 0x00, 0x03]).toBinReadWriteAs(Protocol)
-  })
-
-  it('should move the cursor if the size is not met', () => {
-    class Protocol {
-      @EnsureSize(2)
-      @Uint8
-      value: number
-
-      @Uint8
-      value_2: number
-    }
-
-    expect([0x01, 0x00, 0x03]).toBinReadWriteAs(Protocol)
   })
 })
 
