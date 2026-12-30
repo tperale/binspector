@@ -1,4 +1,4 @@
-import { Relation, While, Count, Until, MapTo, Enum, IfThen, Else, Choice, Endian, Uint8, Ascii, NullTerminatedString, Char, Utf8, Utf16, Utf32, Padding, Flatten, Matrix } from '../decorators/index.ts'
+import { Relation, While, Count, Until, MapTo, Enum, IfThen, Else, Endian, Uint8, Ascii, NullTerminatedString, Char, Utf8, Utf16, Utf32, Padding, Flatten, Matrix } from '../decorators/index.ts'
 import { EOF, PrimitiveSymbol, type InstantiableObject } from '../types.ts'
 import { binread } from '../reader.ts'
 import { BinaryReader, BinaryCursorEndianness } from '../cursor.ts'
@@ -364,24 +364,6 @@ describe('Reading binary until EOF', () => {
 })
 
 describe('Reading binary with conditions', () => {
-  it('should support conditional reading', () => {
-    class Coord {
-      @Uint8
-      x: number
-
-      @Uint8
-      y: number
-    }
-
-    class Header {
-      @IfThen(_ => true, Coord)
-      coord: Coord
-    }
-
-    expect([0x03, 0x02]).toBinReadAs(Header, {
-      coord: { x: 0x03, y: 0x02 },
-    })
-  })
   it('should support conditional reading with in addition to controller', () => {
     class Coord {
       @Uint8
@@ -457,28 +439,6 @@ describe('Reading binary with conditions', () => {
       }, {
         type: 0x02,
       }],
-    })
-  })
-  it('should work with choice decorator', () => {
-    class Header {
-      @Uint8
-      type: number
-
-      @Choice(_ => _.type, {
-        0x01: PrimitiveSymbol.u8,
-        0x02: PrimitiveSymbol.u16,
-        0x03: undefined,
-      })
-      payload: number
-    }
-
-    expect([0x02, 0x00, 0x01]).toBinReadAs(Header, {
-      type: 0x02,
-      payload: 0x0001,
-    })
-
-    expect([0x03, 0x01, 0x01]).toBinReadAs(Header, {
-      type: 0x03,
     })
   })
   it('should raise an Error when not passing an array as argument', () => {

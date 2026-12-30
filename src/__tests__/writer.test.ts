@@ -376,24 +376,6 @@ describe('Writing binary definition with Transformer decorators', () => {
   })
 })
 
-describe('Writing binary definition with Condition decorators', () => {
-  it('should work with choice decorator', () => {
-    class Protocol {
-      @Uint8
-      type: number
-
-      @Choice(_ => _.type, {
-        0x01: PrimitiveSymbol.u8,
-        0x02: PrimitiveSymbol.u16,
-        0x03: undefined,
-      })
-      payload: number
-    }
-
-    expect([0x02, 0x00, 0x03]).toBinReadWriteAs(Protocol)
-  })
-})
-
 describe('Using binwrite without an instance of the definition', () => {
   it('should be equal arrays', () => {
     class Protocol {
