@@ -1,8 +1,9 @@
 import { useConditions, IfThen, Else, Choice } from '../condition.ts'
-import { type RelationTypeProperty, type PrimitiveTypeProperty } from '../primitive.ts'
 import Meta from '../../metadatas.ts'
+import type { RelationTypeProperty, PrimitiveTypeProperty } from '../primitive.ts'
+import type { InstantiableObject } from '../../types.ts'
 
-function testCondition<This> (TargetClass: new (...args: any) => This, relation: any, post?: (relation: PrimitiveTypeProperty<This> | RelationTypeProperty<This, any> | undefined, instance: This) => void, field: keyof This = 'field' as keyof This) {
+function testCondition<This> (TargetClass: InstantiableObject<This>, relation: any, post?: (relation: PrimitiveTypeProperty<This> | RelationTypeProperty<This, any> | undefined, instance: This) => void, field: keyof This = 'field' as keyof This) {
   const instance = new TargetClass()
 
   const metadata = TargetClass[Symbol.metadata] as NonNullable<DecoratorMetadataObject>

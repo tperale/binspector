@@ -1,7 +1,8 @@
 import { transformerDecoratorFactory, Transform, useTransformer } from '../transformer.ts'
 import Meta from '../../metadatas.ts'
+import type { InstantiableObject } from '../../types.ts'
 
-function testTransformer (TargetClass: new () => any, field: string, value: any, equal: any, preFunc?: (instance: any) => void): void {
+function testTransformer (TargetClass: InstantiableObject<any>, field: string, value: any, equal: any, preFunc?: (instance: any) => void): void {
   const instance = new TargetClass()
 
   if (preFunc !== undefined) {

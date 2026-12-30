@@ -1,9 +1,10 @@
 import { useValidators, Enum, Match, Validate } from '../validator.ts'
-import { Uint8, Count } from '../../index'
-import { RelationNotDefinedError, ValidationTestFailed } from '../../error'
+import { Uint8, Count } from '../../index.ts'
+import { RelationNotDefinedError, ValidationTestFailed } from '../../error.ts'
 import Meta from '../../metadatas.ts'
+import type { InstantiableObject } from '../../types.ts'
 
-function testValidator (TargetClass: new () => any, field: string, preFunc?: (instance: any) => void): void {
+function testValidator (TargetClass: InstantiableObject<any>, field: string, preFunc?: (instance: any) => void): void {
   const instance = new TargetClass()
 
   if (preFunc !== undefined) {
@@ -16,7 +17,7 @@ function testValidator (TargetClass: new () => any, field: string, preFunc?: (in
   useValidators(validators, instance[field], instance)
 }
 
-function testErrorValidator (TargetClass: new () => any, field: string, preFunc?: (instance: any) => void): void {
+function testErrorValidator (TargetClass: InstantiableObject<any>, field: string, preFunc?: (instance: any) => void): void {
   expect(() => {
     testValidator(TargetClass, field, preFunc)
   }).toThrow(ValidationTestFailed)

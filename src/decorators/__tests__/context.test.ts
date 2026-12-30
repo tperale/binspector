@@ -1,15 +1,16 @@
 import { CtxSet, CtxGet, useContextGet, useContextSet, CtxAppend } from '../context.ts'
-import { binread, Uint8 } from '../../index'
+import { binread, Uint8 } from '../../index.ts'
 import Meta from '../../metadatas.ts'
+import type { InstantiableObject } from '../../types.ts'
 
-function testContextGet (TargetClass: new () => any, field: string, ctx: object, expected: any) {
+function testContextGet (TargetClass: InstantiableObject<any>, field: string, ctx: object, expected: any) {
   const instance = new TargetClass()
 
   const contexts = Meta.getContext(TargetClass[Symbol.metadata] as DecoratorMetadataObject, field)
   expect(useContextGet(contexts, instance, ctx)).toEqual(expected)
 }
 
-function testContextSet (TargetClass: new () => any, field: string, value: any, ctx: object) {
+function testContextSet (TargetClass: InstantiableObject<any>, field: string, value: any, ctx: object) {
   const instance = new TargetClass()
 
   const contexts = Meta.getContext(TargetClass[Symbol.metadata] as DecoratorMetadataObject, field)

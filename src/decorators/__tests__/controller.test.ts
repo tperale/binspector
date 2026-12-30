@@ -1,8 +1,10 @@
-import { Count, While, Until, MapTo, useController, ControllerReader, Size } from '../controller.ts'
+import { Count, While, Until, MapTo, useController, Size } from '../controller.ts'
 import { Cursor, BinaryReader } from '../../cursor.ts'
 import { PrimitiveSymbol, EOF } from '../../types.ts'
 import { EOFError, RelationNotDefinedError } from '../../error.ts'
 import Meta from '../../metadatas.ts'
+import type { ControllerReader } from '../controller.ts'
+import type { InstantiableObject } from '../../types.ts'
 
 class TestCursor extends Cursor {
   offset (): number {
@@ -31,7 +33,7 @@ function* testReader (list: any[]): Generator<any> {
   }
 }
 
-function testControllerGeneric (TargetClass: new () => any, field: string, cursor: Cursor, reader: ControllerReader, equal: any, preFunc?: (instance: any) => void): void {
+function testControllerGeneric (TargetClass: InstantiableObject<any>, field: string, cursor: Cursor, reader: ControllerReader, equal: any, preFunc?: (instance: any) => void): void {
   const instance = new TargetClass()
 
   if (preFunc !== undefined) {
@@ -44,11 +46,11 @@ function testControllerGeneric (TargetClass: new () => any, field: string, curso
   }
 }
 
-function testController (TargetClass: new () => any, field: string, reader: ControllerReader, equal: any, preFunc?: (instance: any) => void): void {
+function testController (TargetClass: InstantiableObject<any>, field: string, reader: ControllerReader, equal: any, preFunc?: (instance: any) => void): void {
   return testControllerGeneric(TargetClass, field, new TestCursor(), reader, equal, preFunc)
 }
 
-function testControllerCursor (TargetClass: new () => any, field: string, reader: ControllerReader, equal: any, cursor: BinaryReader, preFunc?: (instance: any) => void): void {
+function testControllerCursor (TargetClass: InstantiableObject<any>, field: string, reader: ControllerReader, equal: any, cursor: BinaryReader, preFunc?: (instance: any) => void): void {
   return testControllerGeneric(TargetClass, field, cursor, reader, equal, preFunc)
 }
 

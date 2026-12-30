@@ -47,12 +47,15 @@
  *
  * @module PrePost
  */
-import { ClassMetaDescriptor, NumberOrRecursiveKey, type PropertyMetaDescriptor, createClassMetaDescriptor, createPropertyMetaDescriptor, recursiveGet } from './common.ts'
+import { createClassMetaDescriptor, createPropertyMetaDescriptor, recursiveGet } from './common.ts'
 import { relationExistsOrThrow } from '../error.ts'
-import { ExecutionScope, type ClassAndPropertyDecoratorType, type ClassAndPropertyDecoratorContext, type DecoratorType, type Context, type ClassDecoratorType } from '../types.ts'
-import { type Cursor, BinaryCursor, BinaryCursorEndianness } from '../cursor.ts'
+import { ExecutionScope } from '../types.ts'
+import { BinaryCursor, BinaryCursorEndianness } from '../cursor.ts'
 import Meta from '../metadatas.ts'
 import { isRelation, Relation } from './primitive.ts'
+import type { ClassMetaDescriptor, NumberOrRecursiveKey, PropertyMetaDescriptor } from './common.ts'
+import type { Cursor } from '../cursor.ts'
+import type { ClassAndPropertyDecoratorType, ClassAndPropertyDecoratorContext, ClassDecoratorType, Context, DecoratorType, InstantiableObject } from '../types.ts'
 
 export const PreFunctionSymbol = Symbol('pre-function')
 export const PostFunctionSymbol = Symbol('post-function')
@@ -202,7 +205,7 @@ function prePostFunctionDecoratorFactory<This> (name: string, typeSym: PrePostSy
 function prePostClassFunctionDecoratorFactory<This> (name: string, typeSym: PrePostSymbols, func: PrePostFunction<This>, opt: Partial<PrePostOptions> = PrePostOptionsDefault): ClassDecoratorType<This> {
   const options = { ...PrePostOptionsDefault, ...opt }
 
-  return function (_: new() => This, context: ClassDecoratorContext<new (...args: any) => This>) {
+  return function (_: InstantiableObject<This>, context: ClassDecoratorContext<InstantiableObject<This>>) {
     const prePostFunction = _prePostBuildMeta(context, name, typeSym, func, options) as PrePostClass<This>
 
     Meta.setPrePost(context.metadata, typeSym, prePostFunction)

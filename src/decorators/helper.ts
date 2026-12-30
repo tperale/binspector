@@ -4,13 +4,16 @@
  *
  * @module Helper
  */
-import { PropertyType, Relation, RelationParameters, Uint16, Uint32, Uint8 } from './primitive.ts'
-import { Context, DecoratorType, ExecutionScope } from '../types.ts'
+import { Relation, Uint16, Uint32, Uint8 } from './primitive.ts'
+import { ExecutionScope } from '../types.ts'
 import { TransformerExecLevel, transformerDecoratorFactory } from './transformer.ts'
-import { ControllerOptions, Count, Until } from './controller.ts'
-import { NumberOrRecursiveKey } from './common.ts'
+import { Count, Until } from './controller.ts'
 import { Padding, SharePropertiesWithRelation } from './prepost.ts'
 import Meta from '../metadatas.ts'
+import type { ControllerOptions } from './controller.ts'
+import type { PropertyType, RelationParameters } from './primitive.ts'
+import type { NumberOrRecursiveKey } from './common.ts'
+import type { Context, DecoratorType, InstantiableObject } from '../types.ts'
 
 /**
  * `@Char` defines the decorated as an unsigned 8 bit integer and transform
@@ -292,7 +295,7 @@ export function Utf32<This extends object, Value> (_: undefined, context: Contex
  * @typeParam Relation The relation class type.
  * @typeParam Value The type of the decorated property.
  *
- * @param {new () => Relation} relation The relation type that contains the
+ * @param {InstantiableObject<Relation>} relation The relation type that contains the
  * nested property.
  * @param {keyof Relation} property The property inside the relation that
  * should be extracted when reading and re-encapsulated when writing.
@@ -300,7 +303,7 @@ export function Utf32<This extends object, Value> (_: undefined, context: Contex
  *
  * @category Decorators
  */
-export function Flatten<This extends object, Relation, Value, Args extends string> (relation: new (args?: any) => Relation, property: keyof Relation, args?: RelationParameters<This, Args>): DecoratorType<This, Value> {
+export function Flatten<This extends object, Relation, Value, Args extends string> (relation: InstantiableObject<Relation>, property: keyof Relation, args?: RelationParameters<This, Args>): DecoratorType<This, Value> {
   return function (_: any, context: Context<This, Value>) {
     Relation(relation, args)(_, context)
     transformerDecoratorFactory('transform-flatten-read', x => x[property], { each: true, deepTransform: true })(_, context)
