@@ -76,9 +76,10 @@ expect.extend({
   },
   toBinReadWriteAs (input: TestInput, ObjectDefinition: any, opts: BinaryTestOptions = {}) {
     const data = toBytes(input)
-    const decoded = binread(new BinaryReader(data, opts.endian), ObjectDefinition)
+    const { endian = BinaryCursorEndianness.BigEndian, ctx = {}, args = [] } = opts
+    const decoded = binread(new BinaryReader(data, endian), new ObjectDefinition(...args), { ctx })
 
-    return equalArrayBuffer(data, binwrite(decoded, { endian: opts.endian }))
+    return equalArrayBuffer(data, binwrite(decoded, { endian }))
   },
 })
 
