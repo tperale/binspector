@@ -1,5 +1,5 @@
-import { useConditions, IfThen, Else, Choice } from '../condition.ts'
-import { Uint8, Count, PrimitiveSymbol } from '../../index.ts'
+import { useConditions, IfThen, Else, Choice, Select } from '../condition.ts'
+import { Uint8, Relation, Count, PrimitiveSymbol } from '../../index.ts'
 import { isPrimitiveSymbol } from '../../types.ts'
 import Meta from '../../metadatas.ts'
 import type { RelationTypeProperty, PrimitiveTypeProperty } from '../primitive.ts'
@@ -276,6 +276,118 @@ describe('@Choice', () => {
 
     it('should work with binread', () => {
       expect([]).toBinReadAs(TestClass, { field: undefined })
+    })
+  })
+})
+
+describe('@Select', () => {
+  describe('with a primitive', () => {
+    class TestClass {
+      @Uint8
+      type = 1
+
+      @Select(_ => _.type === 1 ? PrimitiveSymbol.u8 : PrimitiveSymbol.u16)
+      field: number
+    }
+
+    it('should return the primitive given by the getter', () => {
+      testCondition(TestClass, PrimitiveSymbol.u8)
+    })
+    it('should select the type based on the current instance', () => {
+      expect([0x01, 0x02]).toBinReadAs(TestClass, { type: 1, field: 0x02 })
+      expect([0x02, 0x02, 0x03]).toBinReadAs(TestClass, { type: 2, field: 0x0203 })
+    })
+    it('should work E2E', () => {
+      expect([0x01, 0x02]).toBinReadWriteAs(TestClass)
+      expect([0x02, 0x02, 0x03]).toBinReadWriteAs(TestClass)
+    })
+  })
+
+  describe('passing down arguments to relation constructor', () => {
+    class TestArg {
+      foo: number
+
+      @Count('foo')
+      @Uint8
+      data: number[]
+
+      constructor (foo: number) {
+        this.foo = foo
+      }
+    }
+
+    class TestClass {
+      @Uint8
+      length = 2
+
+      @Select(_ => TestArg, 'length')
+      field: TestArg
+    }
+
+    it('should pass the parameter to the child relation', () => {
+      testCondition(TestClass, TestArg, (relation, instance) => {
+        // @ts-expect-error testing purpose no worry
+        expect(relation.args(instance)).toEqual([2])
+      })
+    })
+    it('should work with binread', () => {
+      expect([0x02, 0x03, 0x04]).toBinReadAs(TestClass, { field: { foo: 2, data: [0x03, 0x04] } })
+    })
+    it('should work E2E', () => {
+      expect([0x02, 0x03, 0x04]).toBinReadWriteAs(TestClass)
+    })
+  })
+
+  describe('with recursive type definition', () => {
+    class Element {
+      @Uint8
+      type: number
+
+      // `Protocol` is not defined yet: it can only be referenced lazily.
+      // See 'bson' example.
+      @Select(_ => _.type === 1 ? Protocol : PrimitiveSymbol.u8)
+      data: any
+    }
+
+    class Protocol {
+      @Uint8
+      count: number
+
+      @Count('count')
+      @Relation(Element)
+      elements: Element[]
+    }
+
+    const bytes = [0x02, 0x00, 0x2A, 0x01, 0x01, 0x00, 0x2B]
+
+    it('should work with binread', () => {
+      expect(bytes).toBinReadAs(Protocol, {
+        count: 2,
+        elements: [
+          { type: 0, data: 0x2A },
+          { type: 1, data: { count: 1, elements: [{ type: 0, data: 0x2B }] } },
+        ],
+      })
+    })
+    it('should work E2E', () => {
+      expect(bytes).toBinReadWriteAs(Protocol)
+    })
+  })
+
+  describe('when the getter returns undefined', () => {
+    class TestClass {
+      @Uint8
+      type: number
+
+      @Select(_ => undefined)
+      field: number | undefined
+    }
+
+    it('should not read the field', () => {
+      expect([0x01]).toBinReadAs(TestClass, { type: 1, field: undefined })
+    })
+    it('should work E2E', () => {
+      expect([0x01]).toBinReadWriteAs(TestClass)
     })
   })
 })
