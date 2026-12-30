@@ -40,11 +40,14 @@
  *
  * @module Condition
  */
-import { recursiveGet, type PropertyMetaDescriptor, createPropertyMetaDescriptor, StringFormattedRecursiveKeyOf } from './common.ts'
-import { type PrimitiveTypeProperty, type RelationTypeProperty, type RelationParameters, Relation, createPrimitiveTypeProperty, createRelationTypeProperty } from './primitive.ts'
-import { isPrimitiveSymbol, type DecoratorType, type Primitive, type Context } from '../types.ts'
+import { recursiveGet, createPropertyMetaDescriptor } from './common.ts'
+import { Relation, createPrimitiveTypeProperty, createRelationTypeProperty } from './primitive.ts'
+import { isPrimitiveSymbol } from '../types.ts'
 import { NoConditionMatched } from '../error.ts'
 import Meta from '../metadatas.ts'
+import type { PropertyMetaDescriptor, StringFormattedRecursiveKeyOf } from './common.ts'
+import type { PrimitiveTypeProperty, RelationTypeProperty, RelationParameters } from './primitive.ts'
+import type { DecoratorType, Primitive, Context } from '../types.ts'
 
 export const ConditionSymbol = Symbol('condition-symbol')
 export const DynamicConditionSymbol = Symbol('dynamic-condition-symbol')
